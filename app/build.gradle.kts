@@ -63,6 +63,8 @@ dependencies {
     // Foldable/multi-window awareness, so the reader adapts to a hinge or unfolded tablet-sized
     // window instead of just stretching a phone layout (matches TrekUI's androidx.window usage).
     implementation(libs.androidx.window)
+    // PDF text extraction for file import (RR-T11); Apache PDFBox ported to run on Android.
+    implementation(libs.pdfbox.android)
 
     testImplementation(libs.junit)
 

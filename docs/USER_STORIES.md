@@ -30,7 +30,9 @@ _Nothing recorded yet._
 | RR-T7 | 2026-12-13 | feature | open | Keyboard shortcuts and stopword skipping (AccelaReader), additional reading themes beyond light/dark/system, and a quick WPM presets row | — |
 | RR-T8 | 2026-12-13 | feature | open | Swap in the real app icon and feature graphic Ryan supplies, capture store screenshots from the device-matrix feature, finalize docs/STORE_LISTING.md copy, and publish to Google Play (same developer attribution as TrekUI, see AUTHORS.md) | — |
 | RR-T9 | 2026-12-13 | docs | closed | Write the release charter and full product spec for RapidRead per MindAttic's docs conventions (MAT-T319, MAT-T360) | 87a651a |
-| RR-T10 | 2026-12-13 | feature | open | System file picker (ACTION_OPEN_DOCUMENT) loads a .txt file's contents into the reader the same way pasted text does | — |
+| RR-T10 | 2026-12-13 | feature | closed | System file picker (ACTION_OPEN_DOCUMENT) loads a .txt file's contents into the reader the same way pasted text does | b85dfb8 |
 | RR-T11 | 2026-12-13 | feature | open | Extract text from a text-based PDF in page order using PdfBox-Android, matching SwiftRead's PDF support | — |
 | RR-T12 | 2026-12-13 | feature | open | Extract chapter text in order from an EPUB using epublib, matching SwiftRead/BlipRead's EPUB support | — |
 | RR-T13 | 2026-12-13 | feature | open | Extract paragraph text from a .docx file, matching SwiftRead's format coverage | — |
+| RR-T14 | 2026-12-13 | feature | open | Paste or share a web link to a document (txt/pdf/epub/docx) and download+import it through the same TextImporter dispatch, instead of only local files | — |
+| RR-T15 | 2026-12-13 | feature | open | Track the last ~10 imported files (name, uri, timestamp) and show them as one-tap chips/list on HomeScreen, so reopening a document doesn't mean hunting through the OS file picker every time | — |
