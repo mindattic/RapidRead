@@ -34,5 +34,5 @@ _Nothing recorded yet._
 | RR-T11 | 2026-12-13 | feature | closed | Extract text from a text-based PDF in page order using PdfBox-Android, matching SwiftRead's PDF support | e735488 |
 | RR-T12 | 2026-12-13 | feature | open | Extract chapter text in order from an EPUB using epublib, matching SwiftRead/BlipRead's EPUB support | — |
 | RR-T13 | 2026-12-13 | feature | open | Extract paragraph text from a .docx file, matching SwiftRead's format coverage | — |
-| RR-T14 | 2026-12-13 | feature | open | Paste or share a web link to a document (txt/pdf/epub/docx) and download+import it through the same TextImporter dispatch, instead of only local files | — |
-| RR-T15 | 2026-12-13 | feature | open | Track the last ~10 imported files (name, uri, timestamp) and show them as one-tap chips/list on HomeScreen, so reopening a document doesn't mean hunting through the OS file picker every time | — |
+| RR-T14 | 2026-12-13 | feature | closed | Paste or share a web link to a document (txt/pdf/epub/docx) and download+import it through the same TextImporter dispatch, instead of only local files | 0ad7c77 |
+| RR-T15 | 2026-12-13 | feature | closed | Track the last ~10 imported files (name, uri, timestamp) and show them as one-tap chips/list on HomeScreen, so reopening a document doesn't mean hunting through the OS file picker every time | 0ad7c77 |
