@@ -60,6 +60,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mindattic.rapidread.data.LibraryItem
 import com.mindattic.rapidread.data.RecentFile
+import com.mindattic.rapidread.data.SuggestedBook
+import com.mindattic.rapidread.data.SuggestedBooks
 import com.mindattic.rapidread.importer.TextImporter
 
 private const val SAMPLE_TEXT =
@@ -163,6 +165,8 @@ fun HomeScreen(viewModel: ReaderViewModel, onOpenLibrary: () -> Unit, onOpenSett
                         TextButton(onClick = onOpenLibrary) { Text("See all (${library.size})") }
                     }
                     library.take(3).forEach { item -> LibraryRow(item, onOpen = { viewModel.openLibraryItem(item) }) }
+                } else {
+                    SuggestedBooksSection(books = SuggestedBooks.TOP_GUTENBERG, onOpen = { viewModel.importUrl(it.url) })
                 }
             }
         }
@@ -240,6 +244,24 @@ fun LibraryRow(item: LibraryItem, onOpen: () -> Unit, trailing: @Composable (() 
                 )
             }
             trailing?.invoke()
+        }
+    }
+}
+
+/** One-tap starter reads for a new, empty library: a curated top 10 from Project Gutenberg. */
+@Composable
+private fun SuggestedBooksSection(books: List<SuggestedBook>, onOpen: (SuggestedBook) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Suggested books", style = MaterialTheme.typography.titleMedium)
+        books.forEach { book ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Open", onClick = { onOpen(book) }).padding(16.dp),
+                ) {
+                    Text(book.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(book.author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }
