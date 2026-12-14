@@ -249,7 +249,15 @@ private fun ReaderStage(viewModel: ReaderViewModel, state: ReaderUiState, onTogg
             } else if (state.isFinished && !state.isPlaying && state.sessionWords > 0) {
                 FinishedSummary(state, onRestart = { viewModel.restart(); viewModel.play() })
             } else {
-                RsvpWordDisplay(text = currentText, settings = settings)
+                RsvpWordDisplay(
+                    text = currentText,
+                    settings = settings,
+                    previousText = state.chunks.getOrNull(state.position - 1)?.displayText ?: "",
+                    nextText = state.chunks.getOrNull(state.position + 1)?.displayText ?: "",
+                )
+            }
+            if (settings.showUpcomingSnippet && state.countdown == 0 && state.words.isNotEmpty() && !(state.isFinished && state.sessionWords > 0)) {
+                UpcomingSnippet(state)
             }
             if (settings.showContext && !active && state.words.isNotEmpty() && !(state.isFinished && state.sessionWords > 0)) {
                 ContextSentence(state, onWordTap = { viewModel.seekToWord(it) })
@@ -276,6 +284,48 @@ private fun ReaderStage(viewModel: ReaderViewModel, state: ReaderUiState, onTogg
         }
     }
 }
+
+/**
+ * A sliding window of words around the one in focus (highlighted), kept visible while reading: a
+ * few words of preview ahead and postview behind, dropping old words off the back as new ones
+ * arrive at the front. Steady-width even at the start/end of the document — near either edge it
+ * borrows from whichever side still has words, rather than shrinking down to a half-empty line.
+ */
+@Composable
+private fun UpcomingSnippet(state: ReaderUiState) {
+    val total = state.words.size
+    val chunkLen = (state.currentChunk?.words?.size ?: 1).coerceAtLeast(1)
+    val wordIndex = state.currentWordIndex.coerceIn(0, (total - 1).coerceAtLeast(0))
+
+    val idealStart = wordIndex - SNIPPET_LOOKBEHIND_WORDS
+    val idealEnd = wordIndex + chunkLen + SNIPPET_LOOKAHEAD_WORDS
+    val windowSize = (idealEnd - idealStart).coerceAtMost(total)
+    val start = idealStart.coerceIn(0, (total - windowSize).coerceAtLeast(0))
+    val end = (start + windowSize).coerceAtMost(total)
+
+    val snippetWords = remember(state.words, start, end) { state.words.subList(start, end) }
+    val highlightStart = wordIndex - start
+    val highlight = MaterialTheme.colorScheme.primary
+    val text = remember(snippetWords, highlightStart, chunkLen, highlight) {
+        buildAnnotatedString {
+            snippetWords.forEachIndexed { i, w ->
+                if (i > 0) append(' ')
+                if (i in highlightStart until highlightStart + chunkLen) withStyle(SpanStyle(color = highlight, fontWeight = FontWeight.Bold)) { append(w) } else append(w)
+            }
+        }
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Start,
+        maxLines = 4,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).widthIn(max = 720.dp),
+    )
+}
+
+private const val SNIPPET_LOOKBEHIND_WORDS = 20
+private const val SNIPPET_LOOKAHEAD_WORDS = 30
 
 /** The sentence around the current word, shown while paused, so you can check context and tap a word to jump to it. */
 @Composable
@@ -355,6 +405,8 @@ private fun ReaderControls(viewModel: ReaderViewModel, state: ReaderUiState, onT
             ReaderSettings.WPM_PRESETS.forEach { preset ->
                 FilterChip(selected = settings.wpm == preset, onClick = { viewModel.setWpm(preset) }, label = { Text("$preset") })
             }
+            // Lights up on its own whenever the slider above has been dialled to a value off the preset list.
+            FilterChip(selected = settings.wpm !in ReaderSettings.WPM_PRESETS, onClick = {}, label = { Text("Custom") })
         }
 
         Text("Words at a time", style = MaterialTheme.typography.labelLarge)

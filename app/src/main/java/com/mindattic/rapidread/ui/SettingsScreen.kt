@@ -14,8 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -28,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -41,9 +43,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mindattic.rapidread.data.OrpColor
 import com.mindattic.rapidread.data.ReaderFont
@@ -136,22 +140,43 @@ fun SettingsScreen(viewModel: ReaderViewModel, onBack: () -> Unit, onOpenAbout: 
                     }
                 }
                 Text("Highlight colour", style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "The focus letter's own colour — separate from the Theme above, which sets the background and overall look",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OrpColor.entries.forEach { c ->
-                        FilterChip(
-                            selected = s.orpColor == c,
-                            onClick = { set { it.copy(orpColor = c) } },
-                            label = { Text(c.label) },
-                            leadingIcon = {
-                                val swatch = c.argb?.let { Color(it) } ?: if (c == OrpColor.THEME) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                Box(Modifier.size(14.dp).background(swatch, CircleShape).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
-                            },
+                        val swatch = when (c) {
+                            OrpColor.THEME -> MaterialTheme.colorScheme.primary
+                            OrpColor.NONE -> MaterialTheme.colorScheme.onSurface
+                            OrpColor.CUSTOM -> Color(s.customOrpColorArgb)
+                            else -> Color(c.argb!!)
+                        }
+                        val selected = s.orpColor == c
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(swatch)
+                                .border(
+                                    width = if (selected) 3.dp else 1.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(10.dp),
+                                )
+                                .clickable { set { it.copy(orpColor = c) } }
+                                .semantics { contentDescription = c.label },
                         )
                     }
                 }
+                if (s.orpColor == OrpColor.CUSTOM) {
+                    CustomColorEditor(s.customOrpColorArgb) { argb -> set { it.copy(customOrpColorArgb = argb) } }
+                }
                 ToggleRow("Guide marks", "Small ticks above and below the focus point", s.guideMarks) { v -> set { it.copy(guideMarks = v) } }
+                ToggleRow("Peripheral words", "Fade the previous and next word in at the sides, so you stay oriented without losing flow", s.peripheralWords) { v -> set { it.copy(peripheralWords = v) } }
 
                 Section("Reading screen")
+                ToggleRow("Reading snippet", "A line of upcoming words below the flashed word, with the one you're on highlighted", s.showUpcomingSnippet) { v -> set { it.copy(showUpcomingSnippet = v) } }
                 ToggleRow("Show sentence when paused", "See the words around where you stopped", s.showContext) { v -> set { it.copy(showContext = v) } }
                 ToggleRow("Progress bar", null, s.showProgress) { v -> set { it.copy(showProgress = v) } }
                 ToggleRow("Time remaining", null, s.showTimeRemaining) { v -> set { it.copy(showTimeRemaining = v) } }
@@ -210,5 +235,48 @@ private fun LabeledSlider(label: String, value: Float, range: ClosedFloatingPoin
             steps = steps,
             modifier = Modifier.semantics { contentDescription = label },
         )
+    }
+}
+
+/** Dials in the custom highlight colour by RGB sliders or a hex field, each kept in sync with the other, updating live. */
+@Composable
+private fun CustomColorEditor(argb: Long, onChange: (Long) -> Unit) {
+    val r = ((argb shr 16) and 0xFF).toInt()
+    val g = ((argb shr 8) and 0xFF).toInt()
+    val b = (argb and 0xFF).toInt()
+    var hexText by remember(argb) { mutableStateOf("%06X".format(argb and 0xFFFFFF)) }
+
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(Color(argb)).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)))
+            OutlinedTextField(
+                value = hexText,
+                onValueChange = { input ->
+                    val cleaned = input.trim().removePrefix("#").uppercase().filter { it.isDigit() || it in 'A'..'F' }.take(6)
+                    hexText = cleaned
+                    cleaned.toLongOrNull(16)?.takeIf { cleaned.length == 6 }?.let { onChange(0xFF000000L or it) }
+                },
+                label = { Text("Hex") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        ColorChannelSlider("R", r) { onChange(0xFF000000L or (it.toLong() shl 16) or (g.toLong() shl 8) or b.toLong()) }
+        ColorChannelSlider("G", g) { onChange(0xFF000000L or (r.toLong() shl 16) or (it.toLong() shl 8) or b.toLong()) }
+        ColorChannelSlider("B", b) { onChange(0xFF000000L or (r.toLong() shl 16) or (g.toLong() shl 8) or it.toLong()) }
+    }
+}
+
+@Composable
+private fun ColorChannelSlider(label: String, value: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.size(20.dp))
+        Slider(
+            value = value.toFloat(),
+            onValueChange = { onChange(it.toInt()) },
+            valueRange = 0f..255f,
+            modifier = Modifier.weight(1f).semantics { contentDescription = "$label colour channel" },
+        )
+        Text("$value", modifier = Modifier.widthIn(min = 32.dp), textAlign = TextAlign.End)
     }
 }

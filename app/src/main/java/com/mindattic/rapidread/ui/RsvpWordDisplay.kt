@@ -16,7 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
@@ -33,14 +37,26 @@ import com.mindattic.rapidread.ui.theme.rsvpWordStyle
  * The flashed chunk. In ORP mode it is split around its Optimal Recognition Point so the focus
  * letter stays at the same spot on screen word after word, and the eye never has to re-aim
  * (see [Chunker.orpIndex]). Long chunks shrink to fit instead of being clipped.
+ *
+ * When [settings.peripheralWords] is on, the previous and next chunk are shown dimmed in fixed-width
+ * strips either side, each masked by the same horizontal gradient regardless of the word's own length —
+ * the fade is a property of the strip, not of the text, so it looks identical chunk after chunk and never
+ * breaks the reader's flow.
  */
 @Composable
-fun RsvpWordDisplay(text: String, settings: ReaderSettings, modifier: Modifier = Modifier) {
+fun RsvpWordDisplay(
+    text: String,
+    settings: ReaderSettings,
+    previousText: String = "",
+    nextText: String = "",
+    modifier: Modifier = Modifier,
+) {
     val baseStyle = rsvpWordStyle(settings)
     val textColor = MaterialTheme.colorScheme.onBackground
     val highlight = when (settings.orpColor) {
         OrpColor.THEME -> MaterialTheme.colorScheme.primary
         OrpColor.NONE -> textColor
+        OrpColor.CUSTOM -> Color(settings.customOrpColorArgb)
         else -> Color(settings.orpColor.argb!!)
     }
     val guideColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f)
@@ -52,40 +68,80 @@ fun RsvpWordDisplay(text: String, settings: ReaderSettings, modifier: Modifier =
     val pivot = if (text.isEmpty()) "" else text.substring(orp, orp + 1)
     val after = if (text.isEmpty()) "" else text.substring(orp + 1)
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().clearAndSetSemantics { }) {
-        val available = with(density) { maxWidth.toPx() } * 0.94f
-        val style: TextStyle = remember(text, baseStyle, available, settings.alignment) {
-            val needed = if (settings.alignment == WordAlignment.ORP) {
-                val b = measurer.measure(before, baseStyle).size.width
-                val p = measurer.measure(pivot, baseStyle).size.width
-                val a = measurer.measure(after, baseStyle).size.width
-                2f * maxOf(b, a) + p
-            } else {
-                measurer.measure(text, baseStyle).size.width.toFloat()
-            }
-            if (needed <= available || needed <= 0f) baseStyle
-            else baseStyle.copy(fontSize = baseStyle.fontSize * (available / needed))
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (settings.peripheralWords) {
+            PeripheralWord(previousText, baseStyle, textColor, towardStart = true, modifier = Modifier.weight(0.8f))
         }
-
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (settings.guideMarks) GuideMark(guideColor)
-            if (settings.alignment == WordAlignment.ORP) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(before, style = style, color = textColor, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
-                    Text(pivot, style = style, color = highlight, maxLines = 1, softWrap = false)
-                    Text(after, style = style, color = textColor, textAlign = TextAlign.Start, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+        BoxWithConstraints(modifier = Modifier.weight(if (settings.peripheralWords) 2.4f else 1f).clearAndSetSemantics { }) {
+            val available = with(density) { maxWidth.toPx() } * 0.94f
+            val style: TextStyle = remember(text, baseStyle, available, settings.alignment) {
+                val needed = if (settings.alignment == WordAlignment.ORP) {
+                    val b = measurer.measure(before, baseStyle).size.width
+                    val p = measurer.measure(pivot, baseStyle).size.width
+                    val a = measurer.measure(after, baseStyle).size.width
+                    2f * maxOf(b, a) + p
+                } else {
+                    measurer.measure(text, baseStyle).size.width.toFloat()
                 }
-            } else {
-                Text(text, style = style, color = textColor, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
+                if (needed <= available || needed <= 0f) baseStyle
+                else baseStyle.copy(fontSize = baseStyle.fontSize * (available / needed))
             }
-            if (settings.guideMarks) GuideMark(guideColor)
+
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (settings.guideMarks) GuideMark(guideColor)
+                if (settings.alignment == WordAlignment.ORP) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(before, style = style, color = textColor, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+                        Text(pivot, style = style, color = highlight, maxLines = 1, softWrap = false)
+                        Text(after, style = style, color = textColor, textAlign = TextAlign.Start, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+                    }
+                } else {
+                    Text(text, style = style, color = textColor, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
+                }
+                if (settings.guideMarks) GuideMark(guideColor)
+            }
+        }
+        if (settings.peripheralWords) {
+            PeripheralWord(nextText, baseStyle, textColor, towardStart = false, modifier = Modifier.weight(0.8f))
         }
     }
 }
+
+/**
+ * A dimmed, single-line peek at the chunk before or after the one in focus, in a fixed-width strip
+ * masked by a gradient that always spans the strip's full width — never the text's — so the fade
+ * looks exactly the same regardless of how long or short that word is.
+ */
+@Composable
+private fun PeripheralWord(text: String, baseStyle: TextStyle, textColor: Color, towardStart: Boolean, modifier: Modifier = Modifier) {
+    val peripheralStyle = baseStyle.copy(fontSize = baseStyle.fontSize * 0.55f)
+    Text(
+        text,
+        style = peripheralStyle,
+        color = textColor.copy(alpha = 0.55f),
+        textAlign = if (towardStart) TextAlign.End else TextAlign.Start,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier.fillMaxWidth().fadeTowardEdge(towardStart),
+    )
+}
+
+/** Masks content with a horizontal gradient from fully visible (near the centre) to transparent (at the edge). */
+private fun Modifier.fadeTowardEdge(towardStart: Boolean): Modifier = this
+    .graphicsLayer(alpha = 0.99f)
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.horizontalGradient(
+                colors = if (towardStart) listOf(Color.Transparent, Color.Black) else listOf(Color.Black, Color.Transparent),
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /** A short vertical tick above/below the focus point: something fixed for the eye to rest on. */
 @Composable

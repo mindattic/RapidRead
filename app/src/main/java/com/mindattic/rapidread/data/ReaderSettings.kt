@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,7 @@ enum class OrpColor(val label: String, val argb: Long?) {
     GREEN("Green", 0xFF43A047),
     BLUE("Blue", 0xFF1E88E5),
     PURPLE("Purple", 0xFF8E24AA),
+    CUSTOM("Custom", null),
     NONE("No highlight", null),
 }
 
@@ -54,7 +56,7 @@ enum class WordAlignment(val label: String) { ORP("Pin the focus letter"), CENTE
 
 data class ReaderSettings(
     // Speed & pacing
-    val wpm: Int = 300,
+    val wpm: Int = 200,
     val chunkSize: Int = 1,
     val smartPacing: Boolean = true,
     val stopwordQuickening: Boolean = false,
@@ -71,8 +73,12 @@ data class ReaderSettings(
     val boldWord: Boolean = false,
     val letterSpacingPercent: Int = 0,
     val orpColor: OrpColor = OrpColor.THEME,
+    /** The colour dialled in via sliders/hex when [orpColor] is CUSTOM. ARGB, e.g. 0xFFE53935. */
+    val customOrpColorArgb: Long = 0xFFE53935,
     val alignment: WordAlignment = WordAlignment.ORP,
     val guideMarks: Boolean = true,
+    val peripheralWords: Boolean = false,
+    val showUpcomingSnippet: Boolean = true,
     val showContext: Boolean = true,
     val showProgress: Boolean = true,
     val showTimeRemaining: Boolean = true,
@@ -92,7 +98,7 @@ data class ReaderSettings(
         const val MAX_CHUNK_SIZE = 5
         const val MIN_FONT_SP = 20
         const val MAX_FONT_SP = 96
-        val WPM_PRESETS = listOf(200, 300, 400, 500, 600, 800, 1000)
+        val WPM_PRESETS = listOf(100, 200, 300, 400, 500, 600)
     }
 }
 
@@ -116,8 +122,11 @@ class SettingsRepository(private val context: Context) {
         val BOLD = booleanPreferencesKey("bold_word")
         val LETTER_SPACING = intPreferencesKey("letter_spacing_percent")
         val ORP_COLOR = stringPreferencesKey("orp_color")
+        val CUSTOM_ORP_COLOR = longPreferencesKey("custom_orp_color")
         val ALIGNMENT = stringPreferencesKey("alignment")
         val GUIDES = booleanPreferencesKey("guide_marks")
+        val PERIPHERAL_WORDS = booleanPreferencesKey("peripheral_words")
+        val UPCOMING_SNIPPET = booleanPreferencesKey("show_upcoming_snippet")
         val CONTEXT = booleanPreferencesKey("show_context")
         val PROGRESS = booleanPreferencesKey("show_progress")
         val TIME_REMAINING = booleanPreferencesKey("show_time_remaining")
@@ -149,8 +158,11 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.BOLD] = s.boldWord
             prefs[Keys.LETTER_SPACING] = s.letterSpacingPercent.coerceIn(0, 40)
             prefs[Keys.ORP_COLOR] = s.orpColor.name
+            prefs[Keys.CUSTOM_ORP_COLOR] = s.customOrpColorArgb
             prefs[Keys.ALIGNMENT] = s.alignment.name
             prefs[Keys.GUIDES] = s.guideMarks
+            prefs[Keys.PERIPHERAL_WORDS] = s.peripheralWords
+            prefs[Keys.UPCOMING_SNIPPET] = s.showUpcomingSnippet
             prefs[Keys.CONTEXT] = s.showContext
             prefs[Keys.PROGRESS] = s.showProgress
             prefs[Keys.TIME_REMAINING] = s.showTimeRemaining
@@ -189,8 +201,11 @@ class SettingsRepository(private val context: Context) {
             boldWord = this[Keys.BOLD] ?: d.boldWord,
             letterSpacingPercent = this[Keys.LETTER_SPACING] ?: d.letterSpacingPercent,
             orpColor = enumOr(this[Keys.ORP_COLOR], d.orpColor),
+            customOrpColorArgb = this[Keys.CUSTOM_ORP_COLOR] ?: d.customOrpColorArgb,
             alignment = enumOr(this[Keys.ALIGNMENT], d.alignment),
             guideMarks = this[Keys.GUIDES] ?: d.guideMarks,
+            peripheralWords = this[Keys.PERIPHERAL_WORDS] ?: d.peripheralWords,
+            showUpcomingSnippet = this[Keys.UPCOMING_SNIPPET] ?: d.showUpcomingSnippet,
             showContext = this[Keys.CONTEXT] ?: d.showContext,
             showProgress = this[Keys.PROGRESS] ?: d.showProgress,
             showTimeRemaining = this[Keys.TIME_REMAINING] ?: d.showTimeRemaining,
