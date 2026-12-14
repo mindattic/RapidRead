@@ -1,0 +1,37 @@
+RapidRead is a free speed reader. It flashes your text one word, or a small chunk of words, at a time in the same spot on screen, so your eyes stay still and you read faster. This method is called RSVP (Rapid Serial Visual Presentation). No word caps, no subscription, no ads and no account.
+
+READ AT YOUR PACE
+- Speed from 100 to 1000 words per minute
+- Chunks of 1 to 5 words at a time
+- Optimal Recognition Point (ORP) highlight: each word is centered on the letter your eye should land on
+- Smart Pacing lingers a little longer on long words and at the end of clauses and sentences, so comprehension keeps up
+- Speed ramp-up eases you in to your target pace
+- Stopword quickening speeds through small common words
+- WPM presets for one-tap speed changes
+- Jump back or forward by sentence or word, tap to pause, and a countdown before you start
+- Keyboard shortcuts for tablets and Chromebooks
+
+BRING YOUR OWN READING
+- Import TXT, Markdown, PDF, EPUB, DOCX, ODT, RTF and HTML files
+- Paste a web address to import an article
+- Share text, links or files from other apps into RapidRead, or choose "RapidRead" in the text-selection menu
+- A library that resumes exactly where you left off, plus quick access to recent files
+
+MAKE IT YOURS
+- Themes: follow the system, light, dark, black AMOLED, sepia, high contrast and more
+- Fonts and font size
+- Choose your ORP highlight color and optional guide marks
+- Context sentence view to see where a word sits in its sentence
+- Focus mode and keep-screen-on while you read
+- Reading stats to follow your progress
+
+FOR EVERYONE
+- TalkBack labels, large touch targets, a reduced-motion option and haptic feedback
+- Works fully offline once a document is imported
+- Designed for phones, tablets and foldables, in portrait or landscape
+
+PRIVATE BY DESIGN
+No account, no ads, no analytics and no tracking. Your documents, library and settings stay on your device. The only time RapidRead uses the internet is when you ask it to import a web address.
+
+CREDITS
+RapidRead is a collaboration: created by GunGreenEyes, who built the original proof of concept and early versions, and developed and published with them by MindAttic LLC.

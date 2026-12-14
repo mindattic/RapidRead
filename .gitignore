@@ -9,3 +9,14 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Release signing and outputs (RR-T21): never commit keys or passwords
+/signing/
+keystore.properties
+*.jks
+*.keystore
+/dist/
+/fastlane/report.xml
+/fastlane/Preview.html
+/fastlane/test_output/
+/.kotlin/

@@ -1,0 +1,8 @@
+First release of RapidRead.
+- RSVP speed reading from 100 to 1000 WPM with 1 to 5 word chunks and ORP highlight
+- Smart Pacing, speed ramp-up and stopword quickening
+- Import TXT, Markdown, PDF, EPUB, DOCX, ODT, RTF, HTML and web articles
+- Share into RapidRead from other apps
+- Library that resumes where you left off
+- Themes, fonts, focus mode and accessibility options
+- Free, no ads, no account, works offline
