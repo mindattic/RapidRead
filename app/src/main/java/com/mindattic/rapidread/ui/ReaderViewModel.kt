@@ -148,7 +148,10 @@ class ReaderViewModel(
         runImport {
             val result = TextImporter.importFromUrl(getApplication(), trimmed)
             if (result is ImportResult.Success) {
-                val name = result.title?.takeIf { it.isNotBlank() } ?: Uri.parse(trimmed).host ?: trimmed
+                // Untitled downloads are named after their file ("report" for .../report.pdf), else the site.
+                val parsed = Uri.parse(trimmed)
+                val fileName = parsed.lastPathSegment?.takeIf { it.contains('.') }?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
+                val name = result.title?.takeIf { it.isNotBlank() } ?: fileName ?: parsed.host ?: trimmed
                 recentFiles.addRecent(trimmed, name, null)
                 openText(result.text, name, trimmed)
             }

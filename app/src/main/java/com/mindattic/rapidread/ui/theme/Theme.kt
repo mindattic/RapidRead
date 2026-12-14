@@ -1,6 +1,10 @@
 package com.mindattic.rapidread.ui.theme
 
+import android.app.Activity
 import android.os.Build
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +83,18 @@ fun RapidReadTheme(
         ReaderTheme.SOLARIZED_DARK -> custom(true, 0xFF002B36, 0xFF073642, 0xFF93A1A1, 0xFFB58900, 0xFF002B36, 0xFF0B4452)
         ReaderTheme.MIDNIGHT -> custom(true, 0xFF0B1426, 0xFF132038, 0xFFD6E2F5, 0xFF64B5F6, 0xFF0B1426, 0xFF1C2D4D)
         ReaderTheme.FOREST -> custom(true, 0xFF0F1A12, 0xFF17261B, 0xFFD9E8DC, 0xFF81C784, 0xFF0F1A12, 0xFF22382A)
+    }
+    // Status/navigation bar icons follow the chosen theme (light icons on dark themes), not the system setting.
+    val view = LocalView.current
+    val darkTheme = theme.isDark(systemDark)
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+        }
     }
     MaterialTheme(colorScheme = colorScheme, typography = RapidReadTypography, content = content)
 }
