@@ -82,7 +82,9 @@ function Snap([string]$path) {
 }
 function Find-Text([string]$text) {
     Invoke-Adb shell uiautomator dump /sdcard/ui.xml | Out-Null
-    $xml = [xml](Invoke-Adb exec-out cat /sdcard/ui.xml)
+    # The dump sometimes fails while the UI is busy; treat that as "not found" rather than an error.
+    try { $xml = [xml](Invoke-Adb exec-out cat /sdcard/ui.xml) } catch { return $null }
+    if (-not $xml) { return $null }
     $node = $xml.SelectNodes('//node') | Where-Object { $_.text -eq $text -or $_.'content-desc' -eq $text } | Select-Object -First 1
     if (-not $node) { return $null }
     $b = [regex]::Matches($node.bounds, '\d+') | ForEach-Object { [int]$_.Value }

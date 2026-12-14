@@ -41,8 +41,15 @@ without a word cap, a subscription, or a narrower WPM range.
 - RR-T3 (core RSVP engine) is built: `Chunker.kt` (tokenize/chunk/hold-time/ORP), `ReaderViewModel.kt` (playback
   loop), `ReaderSettings.kt` (DataStore), and the Home/Reader/Settings Compose screens. `ChunkerTest.kt` covers the
   engine. `./gradlew :app:compileDebugKotlin` succeeded 2026-12-13 (commit 13b0cc3).
-- Not yet built: file import beyond pasted text, a reading library/history, device-matrix screenshots, and the
-  real icon/feature graphic (placeholders are in `assets/store/` and `app/src/main/res/mipmap-*`).
+- 2026-12-14, v1.0.0 (versionCode 1, minSdk 24): every MS-1 feature is built. That covers import of
+  TXT/MD/HTML/RTF/PDF/EPUB/DOCX/ODT, web links, share/Open with/text selection, recent files, a library with resume,
+  speed tools, 12 themes, text styles and accessibility. `assembleDebug` and `bundleRelease` (R8) build clean.
+  On-device import proof is in `docs/IMPORT_SMOKE_TEST.md`; the release build was run on an emulator.
+- Store: text in `fastlane/metadata/android/en-US/`, screenshots from `scripts/capture/store-shots.ps1` in its
+  `images/` folders, privacy policy in `PRIVACY.md` / `docs/privacy.html`, and steps in `docs/PLAY_RELEASE_RUNBOOK.md`.
+- Owner-only before upload: create and back up the upload key, turn on GitHub Pages for the privacy URL, supply
+  the real icon and feature graphic (placeholders are in `assets/store/` and `mipmap-*`), and create the Play
+  Console app (check 2, then check 4's signoff).
 
 ## 7. Decision record
 - 2026-12-13 — charter drafted alongside RR-T2's feature tree, from the owner's own brief (MAT-T656/MAT-T657) and
