@@ -85,8 +85,8 @@ fun SettingsScreen(viewModel: ReaderViewModel, onBack: () -> Unit, onOpenAbout: 
                 }
 
                 Section("Speed")
-                LabeledSlider("Words per minute: ${s.wpm}", s.wpm.toFloat(), ReaderSettings.MIN_WPM.toFloat()..ReaderSettings.MAX_WPM.toFloat(), steps = (ReaderSettings.MAX_WPM - ReaderSettings.MIN_WPM) / ReaderSettings.WPM_STEP - 1) {
-                    v -> set { it.copy(wpm = v.toInt()) }
+                LabeledSlider("Words per minute: ${s.wpm}", s.wpm.toFloat(), ReaderSettings.MIN_WPM.toFloat()..ReaderSettings.MAX_WPM.toFloat()) {
+                    v -> set { it.copy(wpm = Math.round(v / ReaderSettings.WPM_STEP) * ReaderSettings.WPM_STEP) }
                 }
                 LabeledSlider("Words at a time: ${s.chunkSize}", s.chunkSize.toFloat(), 1f..5f, steps = 3) { v -> set { it.copy(chunkSize = v.toInt()) } }
                 ToggleRow("Smart pacing", "Hold longer on long words, commas and sentence ends", s.smartPacing) { v -> set { it.copy(smartPacing = v) } }
@@ -99,9 +99,9 @@ fun SettingsScreen(viewModel: ReaderViewModel, onBack: () -> Unit, onOpenAbout: 
                 ) { v -> set { it.copy(countdownSeconds = v.toInt()) } }
                 LabeledSlider(
                     if (s.rewindOnResume == 0) "Rewind when resuming: off" else "Rewind when resuming: ${s.rewindOnResume} words",
-                    s.rewindOnResume.toFloat(), 0f..20f, steps = 19,
+                    s.rewindOnResume.toFloat(), 0f..20f,
                 ) { v -> set { it.copy(rewindOnResume = v.toInt()) } }
-                LabeledSlider("Skip buttons jump: ${s.skipStep} words", s.skipStep.toFloat(), 1f..50f, steps = 48) { v -> set { it.copy(skipStep = v.toInt()) } }
+                LabeledSlider("Skip buttons jump: ${s.skipStep} words", s.skipStep.toFloat(), 1f..50f) { v -> set { it.copy(skipStep = v.toInt()) } }
 
                 Section("Theme")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

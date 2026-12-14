@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -180,6 +181,7 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit, onOpenSettings:
                 },
         ) {
             val wide = maxWidth >= WIDE_LAYOUT_BREAKPOINT && maxWidth > maxHeight * 0.9f
+            val panelMax = maxHeight * 0.45f
             val stage = @Composable { mod: Modifier -> ReaderStage(viewModel, state, ::toggle, mod) }
             val controls = @Composable { mod: Modifier ->
                 AnimatedVisibility(visible = !immersive, enter = enter, exit = exit, modifier = mod) {
@@ -194,7 +196,8 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit, onOpenSettings:
             } else {
                 Column(modifier = Modifier.fillMaxSize()) {
                     stage(Modifier.weight(1f))
-                    controls(Modifier.fillMaxWidth().heightInMaxScroll().padding(horizontal = 16.dp, vertical = 8.dp))
+                    // Cap the panel so the words and the paused-sentence card always keep at least half the screen.
+                    controls(Modifier.fillMaxWidth().heightIn(max = panelMax).heightInMaxScroll().padding(horizontal = 16.dp, vertical = 8.dp))
                 }
             }
         }
