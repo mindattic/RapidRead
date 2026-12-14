@@ -29,8 +29,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
@@ -363,6 +366,7 @@ private fun ReaderControls(viewModel: ReaderViewModel, state: ReaderUiState, onT
     val settings = state.settings
     val active = state.isPlaying || state.countdown > 0
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuickSettingsPanel(viewModel, settings)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
@@ -425,6 +429,52 @@ private fun ReaderControls(viewModel: ReaderViewModel, state: ReaderUiState, onT
         ToggleRow("Ramp up", "Ease into full speed after pressing play", settings.rampUp) { v -> viewModel.updateSettings { it.copy(rampUp = v) } }
         ToggleRow("Quicker small words", "Flash 'the', 'of', 'and'... faster", settings.stopwordQuickening) { v -> viewModel.updateSettings { it.copy(stopwordQuickening = v) } }
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/**
+ * The controls the user pinned from the Settings screen, each in its own card labelled with the
+ * section it came from, in the order the user arranged them — move-up/down/remove per card, so
+ * the whole tray is rearrangeable without leaving the reader.
+ */
+@Composable
+fun QuickSettingsPanel(viewModel: ReaderViewModel, settings: ReaderSettings) {
+    if (settings.pinnedSettings.isEmpty()) return
+    val set: ((ReaderSettings) -> ReaderSettings) -> Unit = { transform -> viewModel.updateSettings(transform) }
+
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Quick settings", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        settings.pinnedSettings.forEachIndexed { index, id ->
+            val entry = pinEntryFor(id) ?: return@forEachIndexed
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            entry.category,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(
+                            onClick = {
+                                set { it.copy(pinnedSettings = it.pinnedSettings.toMutableList().apply { add(index - 1, removeAt(index)) }) }
+                            },
+                            enabled = index > 0,
+                        ) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move up") }
+                        IconButton(
+                            onClick = {
+                                set { it.copy(pinnedSettings = it.pinnedSettings.toMutableList().apply { add(index + 1, removeAt(index)) }) }
+                            },
+                            enabled = index < settings.pinnedSettings.lastIndex,
+                        ) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move down") }
+                        IconButton(onClick = { set { it.copy(pinnedSettings = it.pinnedSettings - id) } }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Unpin")
+                        }
+                    }
+                    entry.render(settings, set)
+                }
+            }
+        }
     }
 }
 

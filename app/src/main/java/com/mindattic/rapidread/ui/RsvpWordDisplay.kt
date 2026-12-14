@@ -1,5 +1,13 @@
 package com.mindattic.rapidread.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +49,8 @@ import com.mindattic.rapidread.ui.theme.rsvpWordStyle
  * When [settings.peripheralWords] is on, the previous and next chunk are shown dimmed in fixed-width
  * strips either side, each masked by the same horizontal gradient regardless of the word's own length —
  * the fade is a property of the strip, not of the text, so it looks identical chunk after chunk and never
- * breaks the reader's flow.
+ * breaks the reader's flow. Independently, when [settings.scrollTransition] is on, each new chunk
+ * scrolls up into place while the old one scrolls up and fades out above it, instead of simply cutting.
  */
 @Composable
 fun RsvpWordDisplay(
@@ -63,46 +72,66 @@ fun RsvpWordDisplay(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
-    val orp = if (settings.alignment == WordAlignment.ORP) Chunker.orpIndex(text) else 0
-    val before = if (text.isEmpty()) "" else text.substring(0, orp)
-    val pivot = if (text.isEmpty()) "" else text.substring(orp, orp + 1)
-    val after = if (text.isEmpty()) "" else text.substring(orp + 1)
-
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (settings.peripheralWords) {
             PeripheralWord(previousText, baseStyle, textColor, towardStart = true, modifier = Modifier.weight(0.8f))
         }
         BoxWithConstraints(modifier = Modifier.weight(if (settings.peripheralWords) 2.4f else 1f).clearAndSetSemantics { }) {
             val available = with(density) { maxWidth.toPx() } * 0.94f
-            val style: TextStyle = remember(text, baseStyle, available, settings.alignment) {
-                val needed = if (settings.alignment == WordAlignment.ORP) {
-                    val b = measurer.measure(before, baseStyle).size.width
-                    val p = measurer.measure(pivot, baseStyle).size.width
-                    val a = measurer.measure(after, baseStyle).size.width
-                    2f * maxOf(b, a) + p
-                } else {
-                    measurer.measure(text, baseStyle).size.width.toFloat()
+
+            @Composable
+            fun WordContent(displayText: String) {
+                val orp = if (settings.alignment == WordAlignment.ORP) Chunker.orpIndex(displayText, settings.vowelFocus) else 0
+                val before = if (displayText.isEmpty()) "" else displayText.substring(0, orp)
+                val pivot = if (displayText.isEmpty()) "" else displayText.substring(orp, orp + 1)
+                val after = if (displayText.isEmpty()) "" else displayText.substring(orp + 1)
+                val style: TextStyle = remember(displayText, baseStyle, available, settings.alignment, settings.vowelFocus) {
+                    val needed = if (settings.alignment == WordAlignment.ORP) {
+                        val b = measurer.measure(before, baseStyle).size.width
+                        val p = measurer.measure(pivot, baseStyle).size.width
+                        val a = measurer.measure(after, baseStyle).size.width
+                        2f * maxOf(b, a) + p
+                    } else {
+                        measurer.measure(displayText, baseStyle).size.width.toFloat()
+                    }
+                    if (needed <= available || needed <= 0f) baseStyle
+                    else baseStyle.copy(fontSize = baseStyle.fontSize * (available / needed))
                 }
-                if (needed <= available || needed <= 0f) baseStyle
-                else baseStyle.copy(fontSize = baseStyle.fontSize * (available / needed))
+
+                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (settings.guideMarks) GuideMark(guideColor)
+                    if (settings.alignment == WordAlignment.ORP) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(before, style = style, color = textColor, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+                            Text(pivot, style = style, color = highlight, maxLines = 1, softWrap = false)
+                            Text(after, style = style, color = textColor, textAlign = TextAlign.Start, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
+                        }
+                    } else {
+                        Text(displayText, style = style, color = textColor, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
+                    }
+                    if (settings.guideMarks) GuideMark(guideColor)
+                }
             }
 
-            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (settings.guideMarks) GuideMark(guideColor)
-                if (settings.alignment == WordAlignment.ORP) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(before, style = style, color = textColor, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
-                        Text(pivot, style = style, color = highlight, maxLines = 1, softWrap = false)
-                        Text(after, style = style, color = textColor, textAlign = TextAlign.Start, maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
-                    }
-                } else {
-                    Text(text, style = style, color = textColor, textAlign = TextAlign.Center, maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
-                }
-                if (settings.guideMarks) GuideMark(guideColor)
+            if (settings.scrollTransition) {
+                AnimatedContent(
+                    targetState = text,
+                    transitionSpec = {
+                        if (settings.reduceMotion) {
+                            EnterTransition.None togetherWith ExitTransition.None
+                        } else {
+                            (slideInVertically(initialOffsetY = { it }) + fadeIn()) togetherWith
+                                (slideOutVertically(targetOffsetY = { -it }) + fadeOut())
+                        }
+                    },
+                    label = "rsvp-word",
+                ) { animatedText -> WordContent(animatedText) }
+            } else {
+                WordContent(text)
             }
         }
         if (settings.peripheralWords) {

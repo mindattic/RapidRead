@@ -54,6 +54,11 @@ enum class OrpColor(val label: String, val argb: Long?) {
 /** Where the flashed text sits: pinned on its ORP letter (no eye movement) or simply centred. */
 enum class WordAlignment(val label: String) { ORP("Pin the focus letter"), CENTER("Centre the word") }
 
+// Ids of things the user can pin onto the reader screen for quick access are plain strings: a
+// single control's id (e.g. "wpm", "smart_pacing") or a whole section's id ("section:Speed") to
+// keep its category and every one of its controls together. The registry that resolves an id to
+// what it renders lives in the UI layer (ui/SettingsScreen.kt), next to the controls themselves.
+
 data class ReaderSettings(
     // Speed & pacing
     val wpm: Int = 200,
@@ -76,8 +81,10 @@ data class ReaderSettings(
     /** The colour dialled in via sliders/hex when [orpColor] is CUSTOM. ARGB, e.g. 0xFFE53935. */
     val customOrpColorArgb: Long = 0xFFE53935,
     val alignment: WordAlignment = WordAlignment.ORP,
+    val vowelFocus: Boolean = true,
     val guideMarks: Boolean = true,
     val peripheralWords: Boolean = false,
+    val scrollTransition: Boolean = false,
     val showUpcomingSnippet: Boolean = true,
     val showContext: Boolean = true,
     val showProgress: Boolean = true,
@@ -88,6 +95,8 @@ data class ReaderSettings(
     val tapToPause: Boolean = true,
     val haptics: Boolean = true,
     val reduceMotion: Boolean = false,
+    /** Ids (see [PinnableSetting]) of the quick toggles the user has pinned onto the reader screen, in display order. */
+    val pinnedSettings: List<String> = emptyList(),
 ) {
     companion object {
         /** Matches the widest range among the RSVP readers RapidRead is measured against. */
@@ -124,8 +133,10 @@ class SettingsRepository(private val context: Context) {
         val ORP_COLOR = stringPreferencesKey("orp_color")
         val CUSTOM_ORP_COLOR = longPreferencesKey("custom_orp_color")
         val ALIGNMENT = stringPreferencesKey("alignment")
+        val VOWEL_FOCUS = booleanPreferencesKey("vowel_focus")
         val GUIDES = booleanPreferencesKey("guide_marks")
         val PERIPHERAL_WORDS = booleanPreferencesKey("peripheral_words")
+        val SCROLL_TRANSITION = booleanPreferencesKey("scroll_transition")
         val UPCOMING_SNIPPET = booleanPreferencesKey("show_upcoming_snippet")
         val CONTEXT = booleanPreferencesKey("show_context")
         val PROGRESS = booleanPreferencesKey("show_progress")
@@ -135,6 +146,7 @@ class SettingsRepository(private val context: Context) {
         val TAP_TO_PAUSE = booleanPreferencesKey("tap_to_pause")
         val HAPTICS = booleanPreferencesKey("haptics")
         val REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        val PINNED_SETTINGS = stringPreferencesKey("pinned_settings")
     }
 
     val settings: Flow<ReaderSettings> = context.dataStore.data.map { it.toSettings() }
@@ -160,8 +172,10 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.ORP_COLOR] = s.orpColor.name
             prefs[Keys.CUSTOM_ORP_COLOR] = s.customOrpColorArgb
             prefs[Keys.ALIGNMENT] = s.alignment.name
+            prefs[Keys.VOWEL_FOCUS] = s.vowelFocus
             prefs[Keys.GUIDES] = s.guideMarks
             prefs[Keys.PERIPHERAL_WORDS] = s.peripheralWords
+            prefs[Keys.SCROLL_TRANSITION] = s.scrollTransition
             prefs[Keys.UPCOMING_SNIPPET] = s.showUpcomingSnippet
             prefs[Keys.CONTEXT] = s.showContext
             prefs[Keys.PROGRESS] = s.showProgress
@@ -171,6 +185,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.TAP_TO_PAUSE] = s.tapToPause
             prefs[Keys.HAPTICS] = s.haptics
             prefs[Keys.REDUCE_MOTION] = s.reduceMotion
+            prefs[Keys.PINNED_SETTINGS] = s.pinnedSettings.joinToString(",")
         }
     }
 
@@ -203,8 +218,10 @@ class SettingsRepository(private val context: Context) {
             orpColor = enumOr(this[Keys.ORP_COLOR], d.orpColor),
             customOrpColorArgb = this[Keys.CUSTOM_ORP_COLOR] ?: d.customOrpColorArgb,
             alignment = enumOr(this[Keys.ALIGNMENT], d.alignment),
+            vowelFocus = this[Keys.VOWEL_FOCUS] ?: d.vowelFocus,
             guideMarks = this[Keys.GUIDES] ?: d.guideMarks,
             peripheralWords = this[Keys.PERIPHERAL_WORDS] ?: d.peripheralWords,
+            scrollTransition = this[Keys.SCROLL_TRANSITION] ?: d.scrollTransition,
             showUpcomingSnippet = this[Keys.UPCOMING_SNIPPET] ?: d.showUpcomingSnippet,
             showContext = this[Keys.CONTEXT] ?: d.showContext,
             showProgress = this[Keys.PROGRESS] ?: d.showProgress,
@@ -214,6 +231,7 @@ class SettingsRepository(private val context: Context) {
             tapToPause = this[Keys.TAP_TO_PAUSE] ?: d.tapToPause,
             haptics = this[Keys.HAPTICS] ?: d.haptics,
             reduceMotion = this[Keys.REDUCE_MOTION] ?: d.reduceMotion,
+            pinnedSettings = this[Keys.PINNED_SETTINGS]?.takeIf { it.isNotBlank() }?.split(",") ?: d.pinnedSettings,
         )
     }
 

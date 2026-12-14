@@ -119,7 +119,7 @@ object Chunker {
      * should land on without moving, so a single flashed word can be read with zero saccades.
      * Roughly 30-40% into the word, ignoring leading quotes/brackets.
      */
-    fun orpIndex(displayText: String): Int {
+    fun orpIndex(displayText: String, vowelFocus: Boolean = false): Int {
         val len = displayText.length
         if (len <= 1) return 0
         val lead = displayText.indexOfFirst { it.isLetterOrDigit() }.let { if (it < 0) 0 else it }
@@ -131,7 +131,26 @@ object Chunker {
             coreLen <= 9 -> 0.35
             else -> 0.40
         }
-        return (lead + (coreLen * fraction).toInt()).coerceIn(0, len - 1)
+        val base = (lead + (coreLen * fraction).toInt()).coerceIn(0, len - 1)
+        if (!vowelFocus) return base
+        return nearestVowel(displayText, base, lead, (lead + coreLen - 1).coerceAtMost(len - 1)) ?: base
+    }
+
+    /**
+     * The vowel closest to [base] within [rangeStart]..[rangeEnd], searching outward so ties favour
+     * the letter just after [base] (the reading direction). A vowel is an easier, more natural spot
+     * for the eye to fix on than an arbitrary letter index.
+     */
+    private fun nearestVowel(text: String, base: Int, rangeStart: Int, rangeEnd: Int): Int? {
+        if (rangeStart > rangeEnd) return null
+        val maxDistance = maxOf(base - rangeStart, rangeEnd - base)
+        for (distance in 0..maxDistance) {
+            val right = base + distance
+            if (right in rangeStart..rangeEnd && text[right].lowercaseChar() in VOWELS) return right
+            val left = base - distance
+            if (distance != 0 && left in rangeStart..rangeEnd && text[left].lowercaseChar() in VOWELS) return left
+        }
+        return null
     }
 
     /** Index of the first word of the sentence containing [wordIndex] (or the previous one if already at its start). */
@@ -180,6 +199,8 @@ object Chunker {
 
     private val TRAILING_PUNCTUATION =
         charArrayOf('.', ',', ';', ':', '!', '?', '…', '"', '\'', ')', ']', '”', '’')
+
+    private val VOWELS = charArrayOf('a', 'e', 'i', 'o', 'u')
 
     private val STOPWORDS = setOf(
         "a", "an", "the", "and", "or", "but", "nor", "so", "of", "to", "in", "on", "at", "by", "for",
