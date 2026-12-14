@@ -60,6 +60,14 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
 - **S1.2.4 Import a DOCX** — MS-1. Acceptance: given a .docx file, when imported, then its text reads correctly
   (matches SwiftRead's format coverage).
 
+- **S1.2.5 Import a web article from a link (RR-T14, RR-T16)** — MS-1. Acceptance: given an http(s) link to an
+  article, when opened, then the readable article text (not menus or scripts) loads, titled from the page.
+- **S1.2.6 Import ODT, RTF, Markdown and HTML files (RR-T16)** — MS-1.
+- **S1.2.7 Receive text, links and files from other apps (RR-T17)** — MS-1. Acceptance: share sheet
+  (ACTION_SEND), "Open with" (ACTION_VIEW) and the text-selection menu (ACTION_PROCESS_TEXT) open in the reader;
+  a clipboard button reads the clipboard.
+- **S1.2.8 Recent files and links (RR-T15)** — built.
+
 #### F1.3 Adaptive layout & device-matrix testing — RR-T5 — MS-1
 - **S1.3.1 Register RapidRead in Android.Emulator.Suite** — MS-1. Acceptance: `apps/apps.json` has a RapidRead
   entry with a working `buildCommand`, so any device profile in the catalog can launch it.
@@ -81,6 +89,20 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
   flash for a shorter, fixed time regardless of WPM (matches AccelaReader).
 - **S1.5.3 WPM preset chips (e.g. 250/400/600/800)** — MS-1, for one-tap speed changes.
 
+- **S1.5.4 Speed tools (RR-T19)** — MS-1: speed ramp-up, paragraph pause, countdown, rewind-on-resume,
+  sentence navigation, scrubber, tap/double-tap gestures, ±25 WPM steps, finish summary and lifetime reading stats.
+
+#### F1.7 Reader styles & accessibility — RR-T20 — MS-1
+- **S1.7.1 Colour themes** — system, light, dark, black (AMOLED), sepia, paper, high-contrast dark/light,
+  solarized light/dark, midnight, forest; optional wallpaper colours on Android 12+.
+- **S1.7.2 Text style** — font family, size (20-96sp, auto-shrinks long chunks to fit), letter spacing, bold.
+- **S1.7.3 Focus letter** — ORP pinning or centred words, highlight colour (or none), guide marks.
+- **S1.7.4 Reading screen** — paused-sentence context, progress and time remaining toggles, focus mode,
+  keep-screen-on.
+- **S1.7.5 Accessibility** — TalkBack labels and a single reader control with play/pause action (no
+  announcement spam while flashing), reduce motion, haptics, high-contrast themes, system font scale respected,
+  keyboard shortcuts.
+
 #### F1.6 Store listing, real assets & Play publish — RR-T8 — MS-1
 - **S1.6.1 Replace placeholder icon and feature graphic** — MS-1, once Ryan supplies the real art.
 - **S1.6.2 Finalize store copy against a manual Read Fast feature/review audit** — MS-1 (noted on RR-T8; an
@@ -89,7 +111,7 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
   a live Play Store listing; AUTHORS.md already states the GunGreenEyes/MindAttic LLC relationship.
 
 ## 5. Non-functional requirements
-- **Platform**: Android, minSdk 23 (phones from 2016 on, matching TrekUI's device-support policy), compileSdk/
+- **Platform**: Android, minSdk 24 (Play refuses bundles below 24; see the MindAttic Play guide), compileSdk/
   targetSdk 35.
 - **Performance**: the RSVP playback loop must not drop a frame of its own timing at any WPM 100-1000; no network
   or disk I/O on the main thread (file import runs off the main thread once built).
@@ -111,3 +133,4 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-12-13 | Specification written from the owner's brief and the competitor list they supplied | RR-T2 |
+| 2026-12-14 | Owner: "as many options, styles, themes, formats and accessibility" for the Play release: added S1.2.5-S1.2.8, S1.5.4 and F1.7 | RR-T16..RR-T21 |
