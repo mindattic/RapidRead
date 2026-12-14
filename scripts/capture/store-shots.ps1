@@ -35,7 +35,8 @@ Add-Type -AssemblyName System.Drawing
 
 $avds = @{
     phone    = @{ Avd = 'trekui_pixel_7_api36';      Slot = 'phoneScreenshots' }
-    tablet7  = @{ Avd = 'trekui_tablet_7in_api33';   Slot = 'sevenInchScreenshots' }
+    # API 37: the taskbar hides itself; on API 33 it stays pinned across the bottom of every shot.
+    tablet7  = @{ Avd = 'trekui_tablet_7in_api37.0'; Slot = 'sevenInchScreenshots' }
     tablet10 = @{ Avd = 'trekui_pixel_tablet_api36'; Slot = 'tenInchScreenshots' }
     foldable = @{ Avd = 'trekui_pixel_fold_api36';   Slot = 'foldableScreenshots' }
 }
@@ -90,11 +91,16 @@ function Find-Text([string]$text) {
     $b = [regex]::Matches($node.bounds, '\d+') | ForEach-Object { [int]$_.Value }
     return @([int](($b[0] + $b[2]) / 2), [int](($b[1] + $b[3]) / 2))
 }
-function Tap-Text([string]$text, [int]$scrolls = 6) {
+function Tap-Text([string]$text, [int]$scrolls = 10) {
+    # Swipe in the middle of the screen, sized to it, so landscape tablets scroll too.
+    $size = [regex]::Matches((Invoke-Adb shell wm size | Select-Object -Last 1), '\d+') | ForEach-Object { [int]$_.Value }
+    $sw = $size[0]; $sh = $size[1]
+    if ((Invoke-Adb shell dumpsys input | Select-String 'SurfaceOrientation: [13]')) { $sw, $sh = $sh, $sw }
+    $x = [int]($sw / 2); $from = [int]($sh * 0.75); $to = [int]($sh * 0.35)
     for ($i = 0; $i -le $scrolls; $i++) {
         $p = Find-Text $text
         if ($p) { Invoke-Adb shell input tap $p[0] $p[1]; Start-Sleep -Milliseconds 800; return $true }
-        Invoke-Adb shell input swipe 500 1500 500 600 300; Start-Sleep -Milliseconds 500
+        Invoke-Adb shell input swipe $x $from $x $to 300; Start-Sleep -Milliseconds 500
     }
     Write-Warning "Could not find '$text' on screen"
     return $false
