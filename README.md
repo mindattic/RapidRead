@@ -1,6 +1,10 @@
 <!-- mindattic:readme-pointer v1 | Generated from MindAttic.Agency/shared/readme-pointer (MAT-T355). The documentation lives on the MindAttic wiki; this repo's former README is docs/overview.md, which the wiki uses as its front page. Edit docs/, not this file. -->
 # RapidRead
 
+<!-- mindattic:showcase -->
+**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/rapidread/)**
+<!-- /mindattic:showcase -->
+
 A free Android RSVP (Rapid Serial Visual Presentation) speed reader: it flashes your text one word, or a small
 chunk of words, at a time at an adjustable words-per-minute pace, cutting eye movement and inner-voice pacing so
 you read faster.
