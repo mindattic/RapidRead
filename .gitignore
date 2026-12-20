@@ -17,6 +17,9 @@ keystore.properties
 *.keystore
 /dist/
 /fastlane/report.xml
+
+# Cloud provider client IDs (RR-T31+): never commit, see cloud.properties.example
+cloud.properties
 /fastlane/Preview.html
 /fastlane/test_output/
 /.kotlin/

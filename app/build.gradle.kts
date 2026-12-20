@@ -69,6 +69,25 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    // Cloud provider client IDs (RR-T31+): never committed. Each is blank by default, which the
+    // CloudProvider implementations read as "not configured" and show accordingly instead of
+    // attempting a sign-in that can only fail. Fill in cloud.properties (see cloud.properties.example)
+    // once you've registered an app with the provider, or set the matching environment variable.
+    val cloudProps = Properties().apply {
+        val f = rootProject.file("cloud.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    fun cloudValue(prop: String, env: String): String =
+        cloudProps.getProperty(prop)?.takeIf { it.isNotBlank() }
+            ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+            ?: ""
+    defaultConfig {
+        buildConfigField("String", "GOOGLE_DRIVE_CLIENT_ID", "\"${cloudValue("googleDriveClientId", "RAPIDREAD_GOOGLE_DRIVE_CLIENT_ID")}\"")
+        buildConfigField("String", "ONEDRIVE_CLIENT_ID", "\"${cloudValue("oneDriveClientId", "RAPIDREAD_ONEDRIVE_CLIENT_ID")}\"")
+        buildConfigField("String", "DROPBOX_APP_KEY", "\"${cloudValue("dropboxAppKey", "RAPIDREAD_DROPBOX_APP_KEY")}\"")
     }
 
     packaging {
