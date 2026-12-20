@@ -23,3 +23,6 @@ cloud.properties
 /fastlane/Preview.html
 /fastlane/test_output/
 /.kotlin/
+
+# Python bytecode from scripts/
+__pycache__/
