@@ -84,6 +84,14 @@ class ChaptersTest {
     }
 
     @Test
+    fun `a chapter name may be a question`() {
+        assertEquals(
+            listOf("CHAPTER X. The Lobster Quadrille", "CHAPTER XI. Who Stole the Tarts?"),
+            titles("CHAPTER X.\nThe Lobster Quadrille\n\n$prose\n\nCHAPTER XI.\nWho Stole the Tarts?\n\n$prose"),
+        )
+    }
+
+    @Test
     fun `chapter references in prose are not headings`() {
         val wrapped = "This was explained at some length much earlier in\nChapter 3.\n$prose"
         assertTrue(titles("$wrapped\n\nPart I played in it was small\n\n$prose\n\n$wrapped").isEmpty())

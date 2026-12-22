@@ -154,7 +154,7 @@ object Chapters {
             line.wordCount == 2 && line.words[0].lowercase() in DIVISIONS && isNumber(line.words[1])
         val name = lines.getOrNull(index + 1)?.takeIf {
             isBareNumber && it.isShort() && it.blankAfter && it.words[0].lowercase() !in DIVISIONS &&
-                (it.isAllCaps() || it.text.first().isUpperCase() && it.text.last() !in SENTENCE_PUNCTUATION)
+                (it.isAllCaps() || it.text.first().isUpperCase() && it.text.last() !in NOT_A_NAME_END)
         } ?: return Heading(line.text, line.startWord, line.wordCount)
         val separator = if (line.text.last().isLetterOrDigit()) ": " else " "
         return Heading(line.text + separator + name.text, line.startWord, line.wordCount + name.wordCount)
@@ -232,6 +232,8 @@ object Chapters {
     private const val MIN_SECTION_WORDS = 20
     private const val MIN_PARAGRAPH_WORDS = 25
 
+    // A chapter's name may ask or exclaim ("Who Stole the Tarts?"); a sentence of prose ends otherwise.
+    private const val NOT_A_NAME_END = ".,;:…\"”’"
     private const val SENTENCE_PUNCTUATION = ".,;:!?…\"”’"
 
     private val ROMAN = Regex("(c{0,3})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})")

@@ -304,7 +304,7 @@ private fun LabeledSlider(label: String, value: Float, range: ClosedFloatingPoin
     ToggleRow("Reading snippet", "A line of upcoming words below the flashed word, with the one you're on highlighted", s.showUpcomingSnippet) { v -> set { it.copy(showUpcomingSnippet = v) } }
 
 @Composable private fun EntryShowContext(s: ReaderSettings, set: Setter) =
-    ToggleRow("Show sentence when paused", "See the words around where you stopped", s.showContext) { v -> set { it.copy(showContext = v) } }
+    ToggleRow("Show sentence when paused", "See the words around where you stopped, if the reading snippet is off", s.showContext) { v -> set { it.copy(showContext = v) } }
 
 @Composable private fun EntryProgress(s: ReaderSettings, set: Setter) = ToggleRow("Progress bar", null, s.showProgress) { v -> set { it.copy(showProgress = v) } }
 

@@ -89,6 +89,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -257,24 +258,27 @@ private fun ReaderStage(viewModel: ReaderViewModel, state: ReaderUiState, onTogg
             .padding(16.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            if (state.countdown > 0) {
-                Text("${state.countdown}", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
-            } else if (state.isFinished && !state.isPlaying && state.sessionWords > 0) {
-                FinishedSummary(state, onRestart = { viewModel.restart(); viewModel.play() })
-            } else {
-                RsvpWordDisplay(
-                    text = currentText,
-                    settings = settings,
-                    previousText = state.chunks.getOrNull(state.position - 1)?.displayText ?: "",
-                    nextText = state.chunks.getOrNull(state.position + 1)?.displayText ?: "",
-                )
-            }
-            if (settings.showUpcomingSnippet && state.countdown == 0 && state.words.isNotEmpty() && !(state.isFinished && state.sessionWords > 0)) {
-                UpcomingSnippet(state)
-            }
-            if (settings.showContext && !active && state.words.isNotEmpty() && !(state.isFinished && state.sessionWords > 0)) {
-                ContextSentence(state, onWordTap = { viewModel.seekToWord(it) })
+        Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            // The word and its passage share whatever height the navigation below leaves, and the passage gives way
+            // first, so the chapter bar and slider fit on the smallest phone.
+            Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                if (state.countdown > 0) {
+                    Text("${state.countdown}", style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.primary)
+                } else if (state.isFinished && !state.isPlaying && state.sessionWords > 0) {
+                    FinishedSummary(state, onRestart = { viewModel.restart(); viewModel.play() })
+                } else {
+                    RsvpWordDisplay(
+                        text = currentText,
+                        settings = settings,
+                        previousText = state.chunks.getOrNull(state.position - 1)?.displayText ?: "",
+                        nextText = state.chunks.getOrNull(state.position + 1)?.displayText ?: "",
+                    )
+                }
+                if (state.countdown == 0 && state.words.isNotEmpty() && !(state.isFinished && state.sessionWords > 0)) {
+                    // One passage at a time: the snippet already shows the paused sentence.
+                    if (settings.showUpcomingSnippet) UpcomingSnippet(state, Modifier.weight(1f, fill = false))
+                    else if (settings.showContext && !active) ContextSentence(state, Modifier.weight(1f, fill = false))
+                }
             }
             // In a document with chapters the bar and word count cover just the chapter being read: across a
             // whole book the bar would barely move, and a nudge of the slider would skip pages.
@@ -381,12 +385,22 @@ private fun ChapterListDialog(state: ReaderUiState, onPick: (Int) -> Unit, onDis
  * borrows from whichever side still has words, rather than shrinking down to a half-empty line.
  */
 @Composable
-private fun UpcomingSnippet(state: ReaderUiState) {
+private fun UpcomingSnippet(state: ReaderUiState, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.fillMaxWidth().padding(top = 16.dp)) {
+        // With room for only a line or two, start just behind the current word so it is never cut off.
+        val style = MaterialTheme.typography.bodyLarge
+        val fullHeight = with(LocalDensity.current) { style.lineHeight.toDp() } * SNIPPET_LINES
+        SnippetText(state, if (maxHeight < fullHeight) SNIPPET_SHORT_LOOKBEHIND_WORDS else SNIPPET_LOOKBEHIND_WORDS)
+    }
+}
+
+@Composable
+private fun SnippetText(state: ReaderUiState, lookbehind: Int) {
     val total = state.words.size
     val chunkLen = (state.currentChunk?.words?.size ?: 1).coerceAtLeast(1)
     val wordIndex = state.currentWordIndex.coerceIn(0, (total - 1).coerceAtLeast(0))
 
-    val idealStart = wordIndex - SNIPPET_LOOKBEHIND_WORDS
+    val idealStart = wordIndex - lookbehind
     val idealEnd = wordIndex + chunkLen + SNIPPET_LOOKAHEAD_WORDS
     val windowSize = (idealEnd - idealStart).coerceAtMost(total)
     val start = idealStart.coerceIn(0, (total - windowSize).coerceAtLeast(0))
@@ -407,18 +421,20 @@ private fun UpcomingSnippet(state: ReaderUiState) {
         text,
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Start,
-        maxLines = 4,
+        maxLines = SNIPPET_LINES,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).widthIn(max = 720.dp),
+        modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
     )
 }
 
+private const val SNIPPET_LINES = 4
 private const val SNIPPET_LOOKBEHIND_WORDS = 20
+private const val SNIPPET_SHORT_LOOKBEHIND_WORDS = 3
 private const val SNIPPET_LOOKAHEAD_WORDS = 30
 
-/** The sentence around the current word, shown while paused, so you can check context and tap a word to jump to it. */
+/** The sentence around the current word, shown while paused, so you can check the context. */
 @Composable
-private fun ContextSentence(state: ReaderUiState, onWordTap: (Int) -> Unit) {
+private fun ContextSentence(state: ReaderUiState, modifier: Modifier = Modifier) {
     val (sentence, index) = remember(state.words, state.currentWordIndex) { Chunker.sentenceAround(state.words, state.currentWordIndex) }
     val chunkLen = state.currentChunk?.words?.size ?: 1
     val highlight = MaterialTheme.colorScheme.primary
@@ -428,8 +444,8 @@ private fun ContextSentence(state: ReaderUiState, onWordTap: (Int) -> Unit) {
             if (i in index until index + chunkLen) withStyle(SpanStyle(color = highlight, fontWeight = FontWeight.Bold)) { append(w) } else append(w)
         }
     }
-    Card(modifier = Modifier.fillMaxWidth().padding(top = 24.dp).widthIn(max = 720.dp)) {
-        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start, modifier = Modifier.padding(16.dp))
+    Card(modifier = modifier.fillMaxWidth().padding(top = 24.dp).widthIn(max = 720.dp)) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Start, modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp))
     }
 }
 
