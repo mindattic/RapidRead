@@ -1,4 +1,3 @@
 <resources>
-    <!-- Placeholder brand color until the real app icon is supplied. -->
-    <color name="ic_launcher_background">#E53935</color>
+    <color name="ic_launcher_background">#121212</color>
 </resources>

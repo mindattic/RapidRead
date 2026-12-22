@@ -1,14 +1,11 @@
-<!-- Placeholder foreground: a double "fast-forward" chevron, standing in for the real app icon
-     Ryan will supply later. -->
+<!-- Drawn by scripts/release/make-store-art.py; edit that, not this. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,34 L58,54 L38,74 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M58,34 L78,54 L58,74 Z" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M40.44 63.57H35.68L32.82 58.83Q32.5 58.29 32.2 57.87Q31.91 57.45 31.6 57.15Q31.3 56.84 30.98 56.68Q30.65 56.52 30.26 56.52H29.15V63.57H25V45.16H31.57Q38.27 45.16 38.27 50.17Q38.27 51.13 37.98 51.95Q37.68 52.76 37.14 53.42Q36.61 54.07 35.84 54.55Q35.08 55.02 34.14 55.29V55.34Q34.55 55.47 34.94 55.76Q35.32 56.05 35.68 56.43Q36.04 56.82 36.37 57.26Q36.69 57.7 36.96 58.13ZM29.15 48.27V53.39H30.94Q32.28 53.39 33.09 52.62Q33.91 51.84 33.91 50.68Q33.91 48.27 31.02 48.27Z" />
+    <path android:fillColor="#E53935" android:pathData="M53.58 58.15H45Q45.21 61.02 48.61 61.02Q50.78 61.02 52.42 59.99V62.92Q50.6 63.89 47.68 63.89Q44.5 63.89 42.74 62.13Q40.98 60.36 40.98 57.2Q40.98 53.93 42.88 52.02Q44.78 50.1 47.56 50.1Q50.43 50.1 52 51.81Q53.58 53.52 53.58 56.45ZM49.81 55.66Q49.81 52.84 47.53 52.84Q46.55 52.84 45.84 53.65Q45.13 54.46 44.98 55.66Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M66.93 63.57H63.09V61.68H63.04Q61.72 63.89 59.12 63.89Q57.21 63.89 56.11 62.81Q55.01 61.72 55.01 59.91Q55.01 56.09 59.55 55.5L63.11 55.02Q63.11 52.86 60.78 52.86Q58.43 52.86 56.31 54.26V51.21Q57.16 50.77 58.63 50.44Q60.1 50.1 61.3 50.1Q66.93 50.1 66.93 55.71ZM63.11 58.23V57.34L60.73 57.65Q58.75 57.91 58.75 59.44Q58.75 60.13 59.23 60.57Q59.71 61.02 60.53 61.02Q61.68 61.02 62.4 60.23Q63.11 59.44 63.11 58.23Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M83 63.57H78.94V61.76H78.89Q77.51 63.89 74.82 63.89Q72.36 63.89 70.86 62.15Q69.35 60.41 69.35 57.29Q69.35 54.03 71.01 52.07Q72.67 50.1 75.35 50.1Q77.89 50.1 78.89 51.93H78.94V44.11H83ZM79.02 57.18V56.19Q79.02 54.91 78.28 54.06Q77.53 53.21 76.34 53.21Q74.99 53.21 74.23 54.27Q73.47 55.33 73.47 57.18Q73.47 58.91 74.21 59.85Q74.94 60.78 76.23 60.78Q77.47 60.78 78.24 59.8Q79.02 58.81 79.02 57.18Z" />
+    <path android:fillColor="#9E9E9E" android:pathData="M46.17,35.11h2v5h-2z" />
+    <path android:fillColor="#9E9E9E" android:pathData="M46.17,67.57h2v5h-2z" />
 </vector>
