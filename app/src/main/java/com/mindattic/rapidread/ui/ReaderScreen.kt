@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,6 +38,8 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Remove
@@ -41,6 +47,7 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
@@ -86,6 +93,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
@@ -98,6 +106,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.mindattic.rapidread.data.ReaderSettings
+import com.mindattic.rapidread.engine.Chapter
 import com.mindattic.rapidread.engine.Chunker
 
 /** Phone-portrait vs. tablet/unfolded-foldable width at which controls move beside the reader. */
@@ -176,6 +185,8 @@ fun ReaderScreen(viewModel: ReaderViewModel, onBack: () -> Unit, onOpenSettings:
                         Key.DirectionDown, Key.Minus -> { viewModel.changeWpm(-ReaderSettings.WPM_STEP); true }
                         Key.LeftBracket, Key.PageUp -> { viewModel.previousSentence(); true }
                         Key.RightBracket, Key.PageDown -> { viewModel.nextSentence(); true }
+                        Key.P, Key.MediaPrevious -> { viewModel.previousChapter(); true }
+                        Key.N, Key.MediaNext -> { viewModel.nextChapter(); true }
                         Key.MoveHome -> { viewModel.restart(); true }
                         Key.F -> { viewModel.updateSettings { it.copy(focusMode = !it.focusMode) }; true }
                         Key.Escape -> { onBack(); true }
@@ -265,20 +276,32 @@ private fun ReaderStage(viewModel: ReaderViewModel, state: ReaderUiState, onTogg
             if (settings.showContext && !active && state.words.isNotEmpty() && !(state.isFinished && state.sessionWords > 0)) {
                 ContextSentence(state, onWordTap = { viewModel.seekToWord(it) })
             }
+            // In a document with chapters the bar and word count cover just the chapter being read: across a
+            // whole book the bar would barely move, and a nudge of the slider would skip pages.
+            val chapter = state.currentChapter
+            val firstWord = chapter?.startWord ?: 0
+            val wordCount = chapter?.wordCount ?: state.words.size
+            if (chapter != null && !active) ChapterBar(viewModel, state, chapter)
             if (settings.showProgress) {
                 if (active) {
-                    LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth().padding(top = 24.dp))
-                } else if (state.words.size > 1) {
+                    val progress = if (chapter == null) state.progress else (state.currentWordIndex - firstWord + 1).toFloat() / wordCount
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 24.dp))
+                } else if (wordCount > 1) {
                     Slider(
-                        value = state.currentWordIndex.toFloat() / (state.words.size - 1),
-                        onValueChange = { viewModel.seekToFraction(it) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).semantics { contentDescription = "Reading position" },
+                        value = (state.currentWordIndex - firstWord).toFloat() / (wordCount - 1),
+                        onValueChange = { viewModel.seekToWord(firstWord + (it * (wordCount - 1)).toInt()) },
+                        modifier = Modifier.fillMaxWidth().padding(top = if (chapter == null) 16.dp else 0.dp)
+                            .semantics { contentDescription = if (chapter == null) "Reading position" else "Position in chapter" },
                     )
                 }
             }
             if (settings.showTimeRemaining && state.words.isNotEmpty()) {
+                val left = formatDuration(state.secondsUntil(firstWord + wordCount))
+                val position = "Word ${state.currentWordIndex - firstWord + 1} of $wordCount · $left left"
                 Text(
-                    "Word ${state.currentWordIndex + 1} of ${state.words.size} · ${formatDuration(state.secondsRemaining)} left",
+                    if (chapter == null) position
+                    else "$position in chapter\n${(state.progress * 100).toInt()}% of the whole text · ${formatDuration(state.secondsRemaining)} left",
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                     modifier = Modifier.padding(top = 8.dp),
@@ -286,6 +309,69 @@ private fun ReaderStage(viewModel: ReaderViewModel, state: ReaderUiState, onTogg
             }
         }
     }
+}
+
+/** The chapter being read, with the ones either side a tap away; tapping its name lists them all. */
+@Composable
+private fun ChapterBar(viewModel: ReaderViewModel, state: ReaderUiState, chapter: Chapter) {
+    var showList by remember { mutableStateOf(false) }
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { viewModel.previousChapter() }, enabled = state.currentWordIndex > 0) {
+            Icon(Icons.Filled.KeyboardDoubleArrowLeft, contentDescription = "Previous chapter")
+        }
+        TextButton(onClick = { showList = true }, modifier = Modifier.weight(1f)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(chapter.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${state.chapterIndex + 1} of ${state.chapters.size} · All chapters", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        IconButton(onClick = { viewModel.nextChapter() }, enabled = state.chapterIndex < state.chapters.lastIndex) {
+            Icon(Icons.Filled.KeyboardDoubleArrowRight, contentDescription = "Next chapter")
+        }
+    }
+    if (showList) {
+        ChapterListDialog(
+            state = state,
+            onPick = { viewModel.seekToChapter(it); showList = false },
+            onDismiss = { showList = false },
+        )
+    }
+}
+
+@Composable
+private fun ChapterListDialog(state: ReaderUiState, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    val current = state.chapterIndex
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (current - 2).coerceAtLeast(0))
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Chapters") },
+        text = {
+            LazyColumn(state = listState) {
+                itemsIndexed(state.chapters) { i, chapter ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClickLabel = "Go to chapter") { onPick(i) }
+                            .semantics { selected = i == current }
+                            .padding(vertical = 10.dp),
+                    ) {
+                        Text(
+                            chapter.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (i == current) FontWeight.Bold else null,
+                            color = if (i == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "${chapter.wordCount} words · ${formatDuration((chapter.wordCount * 60f / state.settings.wpm).toInt())}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
 }
 
 /**

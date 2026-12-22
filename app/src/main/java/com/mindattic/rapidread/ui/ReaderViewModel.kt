@@ -10,11 +10,14 @@ import com.mindattic.rapidread.data.LibraryRepository
 import com.mindattic.rapidread.data.ReaderSettings
 import com.mindattic.rapidread.data.RecentFilesRepository
 import com.mindattic.rapidread.data.SettingsRepository
+import com.mindattic.rapidread.engine.Chapter
+import com.mindattic.rapidread.engine.Chapters
 import com.mindattic.rapidread.engine.Chunk
 import com.mindattic.rapidread.engine.Chunker
 import com.mindattic.rapidread.engine.PacingOptions
 import com.mindattic.rapidread.importer.ImportResult
 import com.mindattic.rapidread.importer.TextImporter
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,11 +27,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class ReaderUiState(
     val words: List<String> = emptyList(),
     val paragraphEnds: Set<Int> = emptySet(),
     val chunks: List<Chunk> = emptyList(),
+    /** The document's chapters, or empty when it has no headings to split it by. */
+    val chapters: List<Chapter> = emptyList(),
     val position: Int = 0,
     val isPlaying: Boolean = false,
     /** Seconds left in the pre-play countdown, or 0 when none is running. */
@@ -46,12 +52,17 @@ data class ReaderUiState(
     val currentWordIndex: Int get() = currentChunk?.startWord ?: 0
     val progress: Float get() = if (chunks.isEmpty()) 0f else (position + 1).toFloat() / chunks.size
     val isFinished: Boolean get() = chunks.isNotEmpty() && position >= chunks.size - 1
-    val secondsRemaining: Int
-        get() {
-            if (words.isEmpty()) return 0
-            val remainingWords = (words.size - currentWordIndex - (currentChunk?.words?.size ?: 0)).coerceAtLeast(0)
-            return (remainingWords * 60f / settings.wpm).toInt()
-        }
+    val secondsRemaining: Int get() = secondsUntil(words.size)
+
+    /** Index into [chapters] of the chapter being read, or -1 when there are none. */
+    val chapterIndex: Int get() = Chapters.indexAt(chapters, currentWordIndex)
+    val currentChapter: Chapter? get() = chapters.getOrNull(chapterIndex)
+
+    /** Reading time from the current word to [endWord] at the current speed. */
+    fun secondsUntil(endWord: Int): Int {
+        val remainingWords = (endWord - currentWordIndex - (currentChunk?.words?.size ?: 0)).coerceAtLeast(0)
+        return (remainingWords * 60f / settings.wpm).toInt()
+    }
     val sessionWpm: Int get() = if (sessionMillis < 1000) 0 else (sessionWords * 60_000L / sessionMillis).toInt()
 }
 
@@ -102,7 +113,7 @@ class ReaderViewModel(
             return
         }
         viewModelScope.launch {
-            val doc = Chunker.tokenizeDocument(text)
+            val doc = withContext(Dispatchers.Default) { Chunker.tokenizeDocument(text) }
             val name = title?.takeIf { it.isNotBlank() } ?: defaultTitle(doc.words)
             val item = library.save(text, name, source, doc.words.size)
             load(text, item)
@@ -187,16 +198,25 @@ class ReaderViewModel(
         }
     }
 
-    private fun load(text: String, item: LibraryItem) {
+    private suspend fun load(text: String, item: LibraryItem) {
         pause()
-        val doc = Chunker.tokenizeDocument(text)
-        val chunks = Chunker.chunk(doc.words, _uiState.value.settings.chunkSize, doc.paragraphEnds)
+        val chunkSize = _uiState.value.settings.chunkSize
+        // A whole book takes long enough to split up that it must stay off the main thread.
+        val (doc, chunks, chapters) = withContext(Dispatchers.Default) {
+            val doc = Chunker.tokenizeDocument(text)
+            val chapters = Chapters.detect(text)
+            // A chunk never runs into the next chapter, so moving to a chapter always lands inside it.
+            val ends = doc.paragraphEnds + chapters.map { it.startWord - 1 }
+            Triple(doc.copy(paragraphEnds = ends), Chunker.chunk(doc.words, chunkSize, ends), chapters)
+        }
+        pause()
         val resumeAt = if (item.isFinished) 0 else item.wordPosition
         _uiState.update {
             it.copy(
                 words = doc.words,
                 paragraphEnds = doc.paragraphEnds,
                 chunks = chunks,
+                chapters = chapters,
                 position = chunkIndexForWord(chunks, resumeAt),
                 title = item.title,
                 libraryId = item.id,
@@ -205,6 +225,8 @@ class ReaderViewModel(
             )
         }
         hasPlayedSinceLoad = false
+        // The chunk size may have changed while the text was being split up.
+        _uiState.value.settings.chunkSize.let { if (it != chunkSize) rechunk(it) }
         _opened.tryEmit(Unit)
     }
 
@@ -301,12 +323,21 @@ class ReaderViewModel(
         seekTo(chunkIndexForWord(chunks, wordIndex))
     }
 
-    /** Seek to a fraction (0..1) of the document, for the scrubber. */
-    fun seekToFraction(fraction: Float) {
-        val words = _uiState.value.words
-        if (words.isEmpty()) return
-        seekToWord((fraction.coerceIn(0f, 1f) * (words.size - 1)).toInt())
+    /** Moves to the start of chapter [index]. */
+    fun seekToChapter(index: Int) {
+        val chapter = _uiState.value.chapters.getOrNull(index) ?: return
+        seekToWord(chapter.startWord)
     }
+
+    /** Back to the start of this chapter, or to the previous one when already at its start. */
+    fun previousChapter() {
+        val s = _uiState.value
+        val chapter = s.currentChapter ?: return
+        val nearStart = s.currentWordIndex - chapter.startWord <= CHAPTER_START_WORDS
+        seekToChapter(if (nearStart) (s.chapterIndex - 1).coerceAtLeast(0) else s.chapterIndex)
+    }
+
+    fun nextChapter() = seekToChapter(_uiState.value.chapterIndex + 1)
 
     fun rewindWords(count: Int) = seekToWord(_uiState.value.currentWordIndex - count)
     fun skipForwardWords(count: Int) = seekToWord(_uiState.value.currentWordIndex + count)
@@ -403,4 +434,9 @@ class ReaderViewModel(
 
     private fun defaultTitle(words: List<String>): String =
         words.take(6).joinToString(" ").let { if (words.size > 6) "$it…" else it }.ifBlank { "Untitled" }
+
+    private companion object {
+        /** Within this many words of a chapter's start, "previous chapter" goes to the one before. */
+        const val CHAPTER_START_WORDS = 10
+    }
 }

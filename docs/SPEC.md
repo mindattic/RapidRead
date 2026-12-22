@@ -82,6 +82,10 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
 - **S1.4.2 Resume a saved text at its last reading position** — MS-1. Acceptance: given a text read partway
   through and closed, when reopened from the library, then it resumes at the same chunk.
 - **S1.4.3 Delete a saved text** — MS-1.
+- **S1.4.4 Read a whole book by chapter (RR-T39)** — built. Given a text with two or more headings, when it is open
+  in the reader, then the position slider, word count and time left cover the current chapter, with previous/next
+  chapter, a list of all chapters, and progress through the whole text. A text without headings reads as one piece.
+  Evidence: `engine/Chapters.kt`, `ChaptersTest.kt`, `ReaderScreen.kt` (`ChapterBar`).
 
 #### F1.5 Competitive parity controls — RR-T7 — MS-1
 - **S1.5.1 Keyboard shortcuts (space to play/pause, arrows to rewind/skip)** — MS-1 (matches AccelaReader).
@@ -133,4 +137,5 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-12-13 | Specification written from the owner's brief and the competitor list they supplied | RR-T2 |
+| 2026-12-22 | Added S1.4.4, chapters in long documents, from the owner's 2026-12-14 request | RR-T39 |
 | 2026-12-14 | Owner: "as many options, styles, themes, formats and accessibility" for the Play release: added S1.2.5-S1.2.8, S1.5.4 and F1.7 | RR-T16..RR-T21 |

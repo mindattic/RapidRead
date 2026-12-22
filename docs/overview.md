@@ -30,6 +30,10 @@ the same idea without a word cap, a subscription, or a narrower WPM range.
 - `engine/Chunker.kt` - pure Kotlin: tokenizing, chunking, per-chunk hold-time (plain RSVP formula, or Smart
   Pacing's length/punctuation-aware timing), and ORP index calculation. No Android dependency, fully unit-tested
   (`app/src/test/.../ChunkerTest.kt`).
+- `engine/Chapters.kt` - pure Kotlin: finds a document's chapters from its heading lines (numbered, bare roman
+  numerals in sequence, prologue/epilogue and the like; otherwise standalone article headings), skipping tables of
+  contents and page headers a PDF repeats. It runs each time a text is opened, so nothing extra is stored. With
+  chapters, the reader's slider and time left cover the current chapter; N and P on a keyboard move between them.
 - `data/ReaderSettings.kt` - WPM, chunk size, Smart Pacing and theme, persisted with Jetpack DataStore.
 - `ui/ReaderViewModel.kt` - owns the playback loop (a coroutine that delays by each chunk's hold time) and exposes
   a single `StateFlow<ReaderUiState>`.
