@@ -61,10 +61,10 @@ Text is in `fastlane/metadata/android/en-US/`: `title.txt` (28 of 30 characters)
 |---|---|---|---|
 | App icon | Yes | 512 x 512, 32-bit PNG, up to 1 MB, full square | Placeholder in `assets/store/hi-res-icon-placeholder.png`; **owner supplies the real one** |
 | Feature graphic | Yes | 1024 x 500 PNG, no transparency, text away from the edges | Placeholder in `assets/store/feature-graphic-placeholder.png`; **owner supplies the real one** |
-| Phone screenshots | 2 to 8 | Each side 320-3840 px, long side at most 2x the short side (pad tall 20:9 captures) | To capture |
-| 7-inch tablet screenshots | Recommended | Same limits, e.g. 1200 x 1920 | To capture |
-| 10-inch tablet screenshots | Recommended | Same limits, e.g. 2560 x 1600 | To capture |
-| Foldable screenshots | 3 to 8 recommended | Each side 960-3840 px: one 1:1 inner screen, one 4:3 landscape inner screen, one 10:16 portrait outer screen | To capture |
+| Phone screenshots | 2 to 8 | Each side 320-3840 px, long side at most 2x the short side (pad tall 20:9 captures) | Captured in `images/phoneScreenshots/`; **owner approves** |
+| 7-inch tablet screenshots | Recommended | Same limits, e.g. 1200 x 1920 | Captured in `images/sevenInchScreenshots/`; **owner approves** |
+| 10-inch tablet screenshots | Recommended | Same limits, e.g. 2560 x 1600 | Captured in `images/tenInchScreenshots/`; **owner approves** |
+| Foldable screenshots | 3 to 8 recommended | Each side 960-3840 px: one 1:1 inner screen, one 4:3 landscape inner screen, one 10:16 portrait outer screen | Captured in `images/foldableScreenshots/`; **owner approves** |
 
 Capture from the release build on emulators (Pixel, Pixel Tablet 7"/10", Foldable 1:1 and 4:3 profiles) with the demo-mode status bar (10:47, full battery) and invented or public-domain sample text. Put them under `fastlane/metadata/android/en-US/images/` (`phoneScreenshots`, `sevenInchScreenshots`, `tenInchScreenshots`) and check every image by eye.
 
@@ -92,7 +92,7 @@ Capture from the release build on emulators (Pixel, Pixel Tablet 7"/10", Foldabl
 - [ ] Create or use the **Play Console organization account** (fee, identity, D-U-N-S) and set the contact email
 - [ ] **Enable GitHub Pages** (main, `/docs`) so the privacy URL loads
 - [ ] Supply the **real icon (512 x 512)** and **feature graphic (1024 x 500)**
-- [ ] Capture and approve the **screenshots** (phone, 7", 10", foldable)
+- [ ] Approve the captured **screenshots** (phone, 7", 10", foldable)
 - [ ] Run `build-release.ps1` with the key present, and attach the `.aab` and `mapping.txt` (Claude in Chrome cannot attach files)
 - [ ] Confirm **free forever** before creating the app
 - [ ] Give the content-rating email, and say "go" before anything is sent for review

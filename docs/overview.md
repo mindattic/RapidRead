@@ -18,7 +18,8 @@ the same idea without a word cap, a subscription, or a narrower WPM range.
 
 ## How it works
 
-1. Paste text on the Home screen (file import - PDF, EPUB, DOCX, .txt - is ticketed, not yet built).
+1. On the Home screen, open a file (TXT, Markdown, PDF, EPUB, DOCX, ODT, RTF, HTML) or a web link, or paste text.
+   Other apps can also share text, links and files to RapidRead.
 2. Press Start reading. Each chunk is centered on its Optimal Recognition Point (ORP), the one letter the eye
    should land on, highlighted in the brand accent color.
 3. Adjust WPM (100-1000) and chunk size (1-5 words) live with the sliders; toggle Smart Pacing to add extra time
@@ -43,5 +44,5 @@ the same idea without a word cap, a subscription, or a narrower WPM range.
 
 ## Status
 
-v0.1.0: core RSVP reading (paste text only) is built. See `docs/RELEASE.md` for the current milestone and
+v1.0.0: every feature of the current milestone is built; it is not on Google Play yet. See `docs/RELEASE.md` for the current milestone and
 `docs/SPEC.md` for the full planned product, including the features queued to go further than the apps above.
