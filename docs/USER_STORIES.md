@@ -41,7 +41,7 @@ _Nothing recorded yet._
 | RR-T18 | 2026-12-14 | feature | closed | Save every opened text with its title, resume at the last chunk, delete entries | 89f5836 |
 | RR-T19 | 2026-12-14 | feature | closed | WPM presets, speed ramp-up, stopword skipping, sentence navigation, keyboard shortcuts, tap-to-pause, countdown | 89f5836 |
 | RR-T20 | 2026-12-14 | feature | closed | Color themes, fonts, font size, ORP and guide styles, focus mode, keep-screen-on, TalkBack labels, reduced motion | 89f5836 |
-| RR-T21 | 2026-12-14 | feature | open | Release signing, v1.0.0, AAB build, privacy policy, data safety, store listing and release runbook ready for Play Console | — |
+| RR-T21 | 2026-12-14 | feature | closed | Release signing, v1.0.0, AAB build, privacy policy, data safety, store listing and release runbook ready for Play Console | ba5a44b, 981cdc3; owner steps in RR-T44 |
 | RR-T22 | 2026-12-14 | feature | closed | File import: TXT, PDF, EPUB, DOCX works as one: wire its stories together and prove the feature's acceptance end to end | eda91ad |
 | RR-T23 | 2026-12-14 | feature | closed | Reader: optional faded peek at previous/next word beside the current one, so you can see what you just read and what's coming | 1c5106c |
 | RR-T24 | 2026-12-14 | chore | open | Where a non-epic ticket filed without a parent is seated and flagged, so none enters the plan unseated; move its children to where they really belong | — |
@@ -59,4 +59,9 @@ _Nothing recorded yet._
 | RR-T36 | 2026-12-14 | feature | closed | Reader: replace the horizontal peripheral-words preview with a vertical scroll-fade transition between flashed words | 0a0ad0a |
 | RR-T37 | 2026-12-14 | feature | closed | Reader: inline every setting onto the main reader screen (temporary, for fast iteration); keep the cog as a shortcut | 0a0ad0a |
 | RR-T38 | 2026-12-14 | feature | closed | Reader: snap the ORP focus letter to the nearest vowel by default, like the original design | 0a0ad0a |
-| RR-T39 | 2026-12-14 | feature | open | Library: split a large imported document into chapters/sections (by detected headers) so the progress scrollbar and navigation stay usable on whole books | — |
+| RR-T39 | 2026-12-14 | feature | closed | Library: split a large imported document into chapters/sections (by detected headers) so the progress scrollbar and navigation stay usable on whole books | children done |
+| RR-T40 | 2026-12-22 | chore | closed | Owner 2026-12-22: pick a project and continue its development from its tickets; RapidRead's open tickets are checked against the code and the stale ones closed | findings in its note; d1ca6df, bab332d, 97176e4 |
+| RR-T41 | 2026-12-22 | feature | closed | Engine: Chapters.detect finds a document's chapters from its heading lines (numbered, roman, named, capitals, article headings), skipping tables of contents and repeated page headers, with JUnit tests | d1ca6df |
+| RR-T42 | 2026-12-22 | feature | closed | Reader: the position scrubber and time left cover the current chapter, with previous/next chapter, a chapter list and whole-book progress; documents without headings read as before | bab332d |
+| RR-T43 | 2026-12-22 | fix | closed | docs/overview.md still says v0.1.0 with file import not built, and the Play runbook says screenshots are still to capture; all are built and closed | 97176e4 |
+| RR-T44 | 2026-12-22 | chore | open | Owner only: upload key made and backed up, GitHub Pages on for the privacy URL (404 on 2026-12-22), real icon and feature graphic accepted, screenshots approved, Play Console app created and first bundle uploaded (docs/PLAY_RELEASE_RUNBOOK.md) | — |
