@@ -8,13 +8,13 @@ plugins {
 
 android {
     namespace = "com.mindattic.rapidread"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mindattic.rapidread"
         // minSdk 24 (Android 7.0): Google Play refuses bundles below 24 (Play automatic protection).
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 

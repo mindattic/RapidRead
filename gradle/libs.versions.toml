@@ -1,6 +1,6 @@
 # Central dependency catalog. Bump versions here only.
 [versions]
-agp = "8.7.3"
+agp = "8.10.0"
 kotlin = "2.1.0"
 coreKtx = "1.15.0"
 lifecycleRuntimeKtx = "2.8.7"
