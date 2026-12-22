@@ -33,7 +33,7 @@ Developer name shown on the store: MindAttic Interactive. Credit GunGreenEyes in
 1. Create the upload key (once): `.\scripts\release\create-upload-key.ps1`. It writes `signing\rapidread-upload.jks` and `keystore.properties` (both gitignored). **Back both up now, in two places away from the PC** (password manager plus offline copy). Never commit them.
 2. Build: `.\scripts\release\build-release.ps1`. It runs `:app:bundleRelease` and files `dist\<versionCode>\RapidRead-<versionName>-<versionCode>-release.aab`, `mapping.txt` and prints the SHA-256.
 3. Bump `versionCode` (and `versionName`) in `app/build.gradle.kts` before every later upload; every upload, even a failed one, uses its version code up. The first release is versionCode 1, versionName 1.0.0.
-4. Build facts: minSdk 24 (Play rejects lower), targetSdk 36 (required for new apps since 2026-08-31; it rises every August), R8 minify and resource shrinking on, no native code (so no 16 KB page issue).
+4. Build facts: minSdk 24 (Play rejects lower), targetSdk 36 (required for new apps since 2026-08-31; it rises every August), R8 minify and resource shrinking on, the only native code is two AndroidX libraries, already aligned for 16 KB pages.
 
 Release signing reads `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or the environment variables `RAPIDREAD_KEYSTORE_PATH`, `RAPIDREAD_STORE_PASSWORD`, `RAPIDREAD_KEY_ALIAS`, `RAPIDREAD_KEY_PASSWORD`. With neither, the bundle is unsigned and Play will reject it.
 
