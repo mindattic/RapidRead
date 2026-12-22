@@ -32,6 +32,8 @@ if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\keytool.exe"))
 elseif (Test-Path "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe") { $keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" }
 if (-not (Get-Command $keytool -ErrorAction SilentlyContinue)) { throw "keytool not found: set JAVA_HOME to a JDK (17+)." }
 
+$VaultKey = Join-Path $env:APPDATA "MindAttic\PlayPublish\signing\com.mindattic.rapidread\rapidread-upload.jks"
+if (Test-Path $VaultKey) { throw "RapidRead's upload key already exists in $(Split-Path $VaultKey). Copy it back into signing\ and keystore.properties to the repo root." }
 if ((Test-Path $Store) -or (Test-Path $Props)) {
   throw "$StoreRel or keystore.properties already exists; not overwriting. Move them away first."
 }
@@ -59,12 +61,18 @@ keyPassword=$Password
 "@
 [System.IO.File]::WriteAllText($Props, ($propsText -replace "`r`n", "`n") + "`n", $utf8)
 
+# A second copy where PlayPublish keeps every app's upload key, so deleting this checkout can't lose it.
+$Vault = Join-Path $env:APPDATA "MindAttic\PlayPublish\signing\com.mindattic.rapidread"
+New-Item -ItemType Directory -Force $Vault | Out-Null
+Copy-Item $Store, (Join-Path $Root "signing\rapidread-upload-cert.pem"), $Props $Vault
+
 Write-Host ""
 Write-Host "Upload key created: $StoreRel (alias $Alias)"
 & $keytool -list -v -keystore $Store -storepass $Password -alias $Alias | Select-String -Pattern 'SHA1:|SHA256:'
 Write-Host ""
 Write-Host "Wrote keystore.properties (password inside; not printed)."
 Write-Host ""
+Write-Host "Second copy on this PC: $Vault"
 Write-Host "BACK UP NOW, in two places away from this PC:"
 Write-Host "  - $Root\signing\  (the .jks and the .pem)"
 Write-Host "  - the storePassword from $Root\keystore.properties (password manager)"

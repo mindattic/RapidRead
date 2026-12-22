@@ -3,6 +3,6 @@ First release of RapidRead.
 - Smart Pacing, speed ramp-up and stopword quickening
 - Import TXT, Markdown, PDF, EPUB, DOCX, ODT, RTF, HTML and web articles
 - Share into RapidRead from other apps
-- Library that resumes where you left off
+- Chapters in long books, and a library that resumes where you left off
 - Themes, fonts, focus mode and accessibility options
 - Free, no ads, no account, works offline

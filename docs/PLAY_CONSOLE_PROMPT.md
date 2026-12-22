@@ -26,7 +26,7 @@ STEP 1 - CREATE THE APP
 All apps > Create app. App name: RapidRead: RSVP Speed Reader. Default language English (United States) - en-US. App (not game). FREE. Tick the Developer Program Policies and US export laws declarations. Create app.
 
 STEP 2 - APP CONTENT (Dashboard "Set up your app", or Policy and programs > App content)
-- Privacy policy: https://mindattic.github.io/RapidRead/privacy.html (open it in a new tab first; if it does not load, stop and tell me).
+- Privacy policy: https://mindattic.com/privacy/com.mindattic.rapidread.html (open it in a new tab first; if it does not load, stop and tell me).
 - Ads: No, my app does not contain ads.
 - App access: All functionality is available without special access or login.
 - Target audience: 13 and over (do not select any under-13 group). Appeals to children: No.
@@ -60,6 +60,7 @@ BRING YOUR OWN READING
 - Import TXT, Markdown, PDF, EPUB, DOCX, ODT, RTF and HTML files
 - Paste a web address to import an article
 - Share text, links or files from other apps into RapidRead, or choose "RapidRead" in the text-selection menu
+- Long books split into chapters: jump to any chapter and see the time left in it
 - A library that resumes exactly where you left off, plus quick access to recent files
 
 MAKE IT YOURS
@@ -115,5 +116,4 @@ Give me a table: step, done?, anything waiting on me (files to attach, emails, e
 
 - **Attach files** when Chrome asks (bundle, mapping, graphics, screenshots).
 - **Content-rating and contact emails**, and tester email addresses.
-- **Enable GitHub Pages** first so the privacy URL loads.
 - **"go"** before anything is sent for review or rolled out.

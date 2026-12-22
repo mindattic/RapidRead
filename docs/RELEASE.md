@@ -45,11 +45,11 @@ without a word cap, a subscription, or a narrower WPM range.
   TXT/MD/HTML/RTF/PDF/EPUB/DOCX/ODT, web links, share/Open with/text selection, recent files, a library with resume,
   speed tools, 12 themes, text styles and accessibility. `assembleDebug` and `bundleRelease` (R8) build clean.
   On-device import proof is in `docs/IMPORT_SMOKE_TEST.md`; the release build was run on an emulator.
-- Store: text in `fastlane/metadata/android/en-US/`, screenshots from `scripts/capture/store-shots.ps1` in its
+- Store: text in `fastlane/metadata/android/en-US/`, screenshots from `scripts/capture/store-shots.py` in its
   `images/` folders, privacy policy in `PRIVACY.md` / `docs/privacy.html`, and steps in `docs/PLAY_RELEASE_RUNBOOK.md`.
-- Owner-only before upload: create and back up the upload key, turn on GitHub Pages for the privacy URL, supply
-  the real icon and feature graphic (placeholders are in `assets/store/` and `mipmap-*`), and create the Play
-  Console app (check 2, then check 4's signoff).
+- 2026-12-22: targets API 36, has its final icon, feature graphic and screenshots, an upload key and a live privacy
+  policy. `scripts/release/publish.ps1 -Run` submits it through PlayPublish; the owner presses the last two buttons
+  (check 2, then check 4's signoff).
 
 ## 7. Decision record
 - 2026-12-13 — charter drafted alongside RR-T2's feature tree, from the owner's own brief (MAT-T656/MAT-T657) and

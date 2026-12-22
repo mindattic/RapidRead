@@ -108,7 +108,8 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
   keyboard shortcuts.
 
 #### F1.6 Store listing, real assets & Play publish — RR-T8 — MS-1
-- **S1.6.1 Replace placeholder icon and feature graphic** — MS-1, once Ryan supplies the real art.
+- **S1.6.1 Icon and feature graphic** — built: the word "Read" with its focus letter in red, drawn for the launcher,
+  the Play icon and the feature graphic by `scripts/release/make-store-art.py`.
 - **S1.6.2 Finalize store copy against a manual Read Fast feature/review audit** — MS-1 (noted on RR-T8; an
   automated fetch of the Play listing returned only its page title, MAT-T656).
 - **S1.6.3 Publish to Google Play as `com.mindattic.rapidread`, attributed as TrekUI is** — MS-1. Evidence target:
@@ -116,7 +117,7 @@ stopword-skipping controls, a reading library, and real multi-device support (ph
 
 ## 5. Non-functional requirements
 - **Platform**: Android, minSdk 24 (Play refuses bundles below 24; see the MindAttic Play guide), compileSdk/
-  targetSdk 35.
+  targetSdk 36 (Play refuses new apps below 36 since 2026-08-31).
 - **Performance**: the RSVP playback loop must not drop a frame of its own timing at any WPM 100-1000; no network
   or disk I/O on the main thread (file import runs off the main thread once built).
 - **Data and storage**: reader settings via Jetpack DataStore; the reading library (RR-T6) via local storage only,

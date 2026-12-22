@@ -15,6 +15,7 @@ BRING YOUR OWN READING
 - Import TXT, Markdown, PDF, EPUB, DOCX, ODT, RTF and HTML files
 - Paste a web address to import an article
 - Share text, links or files from other apps into RapidRead, or choose "RapidRead" in the text-selection menu
+- Long books split into chapters: jump to any chapter and see the time left in it
 - A library that resumes exactly where you left off, plus quick access to recent files
 
 MAKE IT YOURS
