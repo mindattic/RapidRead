@@ -39,7 +39,7 @@ STEP 3 - STORE LISTING (Grow users > Store presence > Main store listing)
 - App name: RapidRead: RSVP Speed Reader
 - Short description (copy exactly):
 =====
-Speed read at 100-1000 WPM. Import files and articles. Free, no ads, offline.
+Speed read at 100-1000 WPM. Open PDF, EPUB, Word and web articles, even offline.
 =====
 - Full description (copy exactly, between the ===== lines; keep the line breaks and blank lines):
 =====
